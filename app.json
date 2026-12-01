@@ -2,7 +2,7 @@
   "expo": {
     "name": "CarExplorer",
     "slug": "car-explorer",
-    "version": "2.2.9",
+    "version": "2.3.0",
     "orientation": "portrait",
     "newArchEnabled": false,
     "icon": "./assets/images/carexplorer512.png",
@@ -17,7 +17,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.adateo.carexplorer",
-      "versionCode": 79
+      "versionCode": 80
     },
     "ios": {
       "supportsTablet": true,
