@@ -122,6 +122,13 @@ jobs:
         with:
           expected-sha1: ${{ env.EXPECTED_SIGNING_SHA1 }}
 
+      # Google Play 16 KB page-size gate on the exact AAB that is stored and uploaded
+      # below (dry runs included). The script fails if the AAB is missing, if no
+      # llvm-readelf is found in an installed NDK, or if any 64-bit .so has a LOAD
+      # segment aligned below 0x4000.
+      - name: Verify 16 KB page-size alignment
+        run: bash scripts/verify-16kb.sh android/app/build/outputs/bundle/release/app-release.aab
+
       - name: Upload AAB artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
