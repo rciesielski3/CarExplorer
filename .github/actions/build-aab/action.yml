@@ -25,7 +25,7 @@ runs:
   using: composite
   steps:
     # Signing is all-or-nothing, and a blank AdMob ID would ship Google's test ID: stop instead.
-    - name: Require every signing and AdMob input
+    - name: Require every signing, AdMob and API-key input
       shell: bash
       env:
         KEYSTORE_BASE64: ${{ inputs.keystore-base64 }}
@@ -33,8 +33,9 @@ runs:
         KEY_ALIAS: ${{ inputs.key-alias }}
         KEY_PASSWORD: ${{ inputs.key-password }}
         ADMOB_APP_ID: ${{ inputs.admob-app-id }}
+        CAR_IMAGES_API_KEY: ${{ inputs.car-images-api-key }}
       run: |
-        for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD ADMOB_APP_ID; do
+        for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD ADMOB_APP_ID CAR_IMAGES_API_KEY; do
           if [ -z "${!v}" ]; then
             echo "::error::Input $v is empty; refusing to build"
             exit 1

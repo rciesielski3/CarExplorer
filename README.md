@@ -240,6 +240,7 @@ A single workflow, **Actions → Upload to Play Store → Run workflow**, builds
 
 **Inputs:**
 - `track` — `internal`, `alpha`, `beta` or `production`
+- `status` — `draft` (default, reviewable in Play Console) or `completed`
 - `dry_run` — **default `true`**: build and verify only, nothing is uploaded, tagged or released
 - `release_notes` — body of the GitHub Release (production track only)
 

@@ -6,7 +6,7 @@ One workflow: `.github/workflows/upload-to-play-store.yml` (manual `workflow_dis
 2. **Build once**: `npm ci`, `tsc`, unit tests, signed `bundleRelease`.
 3. **Verify** the AAB certificate SHA1 against the expected upload certificate (hard failure on mismatch or unsigned AAB).
 4. **Artifact** `app-release-aab`, 14-day retention.
-5. **Real run only** (`dry_run=false`, from `main`): upload to the chosen track, tag `build-<versionCode>`, GitHub Release on `production`.
+5. **Real run only** (`dry_run=false`, from `main`): upload to the chosen track (`status` defaults to `draft`), tag `build-<versionCode>`, GitHub Release on `production`.
 
 `dry_run` defaults to `true`. A dry run uploads, tags and releases nothing.
 

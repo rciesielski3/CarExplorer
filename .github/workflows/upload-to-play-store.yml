@@ -18,6 +18,14 @@ on:
           - beta
           - production
         default: internal
+      status:
+        description: 'Release status on Play (draft = reviewable in Play Console, completed = live to the track)'
+        required: true
+        type: choice
+        options:
+          - draft
+          - completed
+        default: draft
       release_notes:
         description: 'Release notes for the GitHub release (production track only)'
         required: false
@@ -132,13 +140,14 @@ jobs:
           releaseFiles: 'android/app/build/outputs/bundle/release/app-release.aab'
           tracks: ${{ github.event.inputs.track }}
           releaseName: 'v${{ steps.version.outputs.version }}'
-          status: completed
+          status: ${{ github.event.inputs.status }}
 
       - name: Summary
         env:
           VERSION: ${{ steps.version.outputs.version }}
           VERSION_CODE: ${{ steps.version.outputs.version_code }}
           TRACK: ${{ github.event.inputs.track }}
+          PLAY_STATUS: ${{ github.event.inputs.status }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
           REF: ${{ github.ref }}
           UPLOAD_OUTCOME: ${{ steps.upload.outcome }}
@@ -162,7 +171,7 @@ jobs:
             echo "|---|---|"
             echo "| Version | $VERSION |"
             echo "| Version code | $VERSION_CODE |"
-            echo "| Track | $TRACK |"
+            echo "| Track | $TRACK ($PLAY_STATUS) |"
             echo "| Mode | $MODE |"
             echo "| AAB size | $SIZE |"
             echo "| Signing SHA1 | \`$SIGNING_SHA1\` (matches expected) |"
