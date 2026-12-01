@@ -317,6 +317,12 @@ describe("SettingsScreen", () => {
 
     // Verify favorites were cleared
     expect(favoritesContext.favorites).toEqual([]);
+
+    // Unmount so the 3s success-message timer is cancelled instead of firing
+    // after this file's Jest environment is torn down.
+    act(() => {
+      renderer.unmount();
+    });
   });
 
   it("success message disappears after timeout", async () => {
@@ -398,5 +404,38 @@ describe("SettingsScreen", () => {
     expect(successTexts.length).toBe(0);
 
     jest.useRealTimers();
+  });
+
+  it("cancels the success-message timer on unmount", async () => {
+    jest.useFakeTimers();
+
+    try {
+      const renderer = await renderSettingsScreen();
+      const clearFavoritesButton = renderer.root
+        .findAllByType(TouchableOpacity)
+        .filter((button) => button.props.accessibilityRole === "button")[1];
+
+      await act(async () => {
+        clearFavoritesButton.props.onPress();
+      });
+
+      const timersBeforeConfirm = jest.getTimerCount();
+
+      await act(async () => {
+        renderer.root
+          .findByProps({ testID: "confirm-modal-confirm" })
+          .props.onPress();
+      });
+
+      act(() => {
+        renderer.unmount();
+      });
+
+      // A timer surviving unmount fires into a torn-down Jest environment
+      // and crashes whichever test file the worker is running next.
+      expect(jest.getTimerCount()).toBe(timersBeforeConfirm);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 });

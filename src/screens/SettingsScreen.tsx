@@ -47,8 +47,13 @@ const SettingsScreen = () => {
     resetCompare();
     setShowClearFavoritesModal(false);
     setClearFavoritesSuccess(true);
-    setTimeout(() => setClearFavoritesSuccess(false), 3000);
   };
+
+  React.useEffect(() => {
+    if (!clearFavoritesSuccess) return;
+    const timer = setTimeout(() => setClearFavoritesSuccess(false), 3000);
+    return () => clearTimeout(timer);
+  }, [clearFavoritesSuccess]);
 
   const languageOptions = React.useMemo(
     () => [
