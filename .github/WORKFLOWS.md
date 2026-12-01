@@ -1,0 +1,30 @@
+# GitHub workflows
+
+| Workflow | File | Trigger | Purpose |
+|---|---|---|---|
+| PR Validation | `pr-validate.yml` | PR to `main` | `validate` (version check vs base, `npm ci`, `tsc`, eslint ratchet, unit tests), `gitleaks` (full history) |
+| PR Title | `pr-title.yml` | PR opened/edited/synchronize/reopened | commitlint of the PR title (own workflow so a title edit reruns only this) |
+| Android Build Check | `android-build-check.yml` | PR touching `android/**`, `package*.json`, `app.json`, `app.config.js`, build actions | release `bundleRelease` with a throwaway keystore, no secrets; exercises R8. Path-filtered: **do not make it a required check** |
+| Upload to Play Store | `upload-to-play-store.yml` | manual | guard, build once, verify signature, artifacts, (real run) upload + `build-<versionCode>` tag + production GitHub Release |
+| Dependabot | `.github/dependabot.yml` | weekly | grouped minor/patch for actions and npm; Expo/React Native stack, AdMob SDK, `react-native-web`, jest/typescript majors are ignored |
+
+Composite actions (`.github/actions`): `setup-android` (JDK 17 + SDK), `build-aab` (requires every signing/AdMob/API-key input, builds the AAB, removes the keystore), `verify-aab-signature` (SHA1 check), `install-gitleaks` (pinned version + sha256).
+
+## Conventions
+
+- Every third-party action is pinned to a full commit SHA with a `# vX` comment; Dependabot bumps both. Verify a pin with `gh api repos/<owner>/<repo>/git/ref/tags/<tag>` (dereference annotated tags).
+- Permissions are minimal (`contents: read`; `write` only on the tag and release jobs). Untrusted values (PR title, inputs) reach scripts only through `env:`, never `${{ }}` inside `run:`.
+- `dry_run` is a boolean input compared as a string: `github.event.inputs.dry_run == 'false'` is the only publish condition.
+- Node comes from `.nvmrc` everywhere.
+
+## Release gates (`scripts/version/deploy-guard.js`)
+
+Fails when version sources disagree, when a real run is not from `refs/heads/main`, when no `build-*` tag exists on a real run (checkout uses `fetch-depth: 0`, `fetch-tags: true`), or when `versionCode` is not greater than the highest `build-<N>` tag. A dry run only warns about an already uploaded versionCode.
+
+## Repository settings (owner, outside the code)
+
+- Protect `main`: required checks `validate`, `pr-title`, `gitleaks` (not `android-build`), strict up-to-date, linear history, no force-push. The existing ruleset `base` is currently **disabled**.
+- Ruleset blocking deletion and updates of tags `build-*`.
+- Environment `play-release` limited to `main` holding `PLAY_STORE_SERVICE_ACCOUNT_JSON`, then add `environment: play-release` to the upload job.
+- CODEOWNERS (or review required) on `.github/**`, `.gitleaksignore`, `commitlint.config.mjs`, and the `lint` script in `package.json`: a PR can otherwise weaken its own gates.
+- "Require approval for all outside collaborators" for workflow runs from forks.
