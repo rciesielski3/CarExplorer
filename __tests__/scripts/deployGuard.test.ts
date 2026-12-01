@@ -80,8 +80,15 @@ describe("evaluate", () => {
     expect(evaluate(base)).toEqual({ failures: [], warnings: [] });
   });
 
-  it("passes when no build tags exist", () => {
-    expect(evaluate({ ...base, highestTagCode: null, versionCode: 1 }).failures).toEqual([]);
+  it("passes a dry run when no build tags exist", () => {
+    const r = evaluate({ ...base, highestTagCode: null, versionCode: 1, dryRun: true });
+    expect(r.failures).toEqual([]);
+  });
+
+  it("fails a real run when no build tags exist (shallow checkout or unseeded repo)", () => {
+    const r = evaluate({ ...base, highestTagCode: null, versionCode: 1 });
+    expect(r.failures).toHaveLength(1);
+    expect(r.failures[0]).toMatch(/no build-<versionCode> tag found.*fetch-tags/);
   });
 
   it("fails a real run when the code equals the highest tag", () => {
@@ -178,14 +185,16 @@ describe("deploy-guard CLI", () => {
     expect(runGuard(dir, "false", MAIN).status).toBe(1);
   });
 
-  it("ignores tags that are not build-<N>", () => {
+  it("ignores tags that are not build-<N> (so a real run has no valid tag and fails)", () => {
     const dir = makeRepo(156, ["build-999-rc", "v2.1.1"]);
-    expect(runGuard(dir, "false", MAIN).status).toBe(0);
+    expect(runGuard(dir, "false", MAIN).status).toBe(1);
+    expect(runGuard(dir, "true", MAIN).status).toBe(0);
   });
 
-  it("passes when there are no build tags", () => {
+  it("fails a real run with no build tags, passes a dry run", () => {
     const dir = makeRepo(155, []);
-    expect(runGuard(dir, "false", MAIN).status).toBe(0);
+    expect(runGuard(dir, "false", MAIN).status).toBe(1);
+    expect(runGuard(dir, "true", MAIN).status).toBe(0);
   });
 
   it("fails when version sources disagree", () => {

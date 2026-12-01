@@ -136,7 +136,7 @@ function main(argv, io = {}) {
     if (pre.code !== 0) {
       return {
         code: 1,
-        out: `Refusing to bump: version sources are not consistent.\n\n${pre.out}\n\nFix them first (git diff / git log), then rerun.`,
+        out: `Refusing to bump: version check ${pre.code === 2 ? "could not run" : "failed (sources not consistent)"}.\n\n${pre.out}\n\nFix them first (git diff / git log), then rerun.`,
       };
     }
 

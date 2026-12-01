@@ -36,6 +36,11 @@ function evaluate({ versionCode, highestTagCode, sourcesConsistent, ref, dryRun 
   if (!sourcesConsistent) {
     failures.push("version sources disagree; run npm run version:check");
   }
+  if (highestTagCode == null && !dryRun) {
+    failures.push(
+      "no build-<versionCode> tag found; checkout needs fetch-depth: 0 and fetch-tags: true, and the live versionCode must be seeded as a tag (e.g. build-78)",
+    );
+  }
   if (highestTagCode != null && versionCode <= highestTagCode) {
     if (dryRun) {
       warnings.push(
