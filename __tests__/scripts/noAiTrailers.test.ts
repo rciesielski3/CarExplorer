@@ -22,6 +22,11 @@ describe("no-ai-trailers.sh", () => {
     ["Generated with Claude Code"],
     ["Claude-Session: abc123"],
     ["🤖 Generated with something"],
+    ["Co-authored-by : Claude <a@b.c>"],
+    ["Co-authored-by: Devin <devin@example.com>"],
+    ["Generated with AI"],
+    ["Written using Claude Code"],
+    ["Created by [Cursor](https://cursor.com)"],
   ])("rejects %s", (trailer) => {
     const r = run(`feat: add thing\n\nbody\n\n${trailer}\n`);
     expect(r.status).toBe(1);
@@ -33,6 +38,13 @@ describe("no-ai-trailers.sh", () => {
     ["fix: handle claim of ownership\n\nSigned-off-by: Dev <dev@example.com>\n"],
     ["Co-authored-by: Real Person <person@example.com>\n"],
     ["chore: maintain the training dataset\n"],
+    ["fix: cursor position written with cursor\n"],
+    ["fix: tests made by opus\n"],
+    ["feat: add thing\n\n# Generated with Claude\n# Co-authored-by: Claude\n"],
+    [
+      "feat: add thing\n\n# ------------------------ >8 ------------------------\n" +
+        "diff --git a/x b/x\n+    [\"Generated with Claude Code\"],\n+Co-authored-by: Claude\n",
+    ],
   ])("accepts %j", (message) => {
     expect(run(message).status).toBe(0);
   });
