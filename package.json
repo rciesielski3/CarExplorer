@@ -11,7 +11,9 @@
     "test": "jest --watchAll",
     "test:unit": "jest --no-coverage",
     "typecheck": "tsc --noEmit",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "version:check": "node scripts/version/check.js",
+    "bump": "node scripts/version/bump.js"
   },
   "jest": {
     "preset": "jest-expo",

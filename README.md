@@ -223,9 +223,8 @@ cd android && ./gradlew assembleRelease -x lint && cd ..
 Output: `android/app/build/outputs/apk/release/app-release.apk`
 
 **Version Management:**
-- Update version in `app.json` and `android/app/build.gradle`:
-  - `version`: semantic version (e.g., "2.0.6")
-  - `versionCode`: increment by 1 for each release
+- Run `npm run bump -- patch|minor|major`: it updates `package.json`, `package-lock.json`, `app.json` and `android/app/build.gradle` together (versionCode +1).
+- `npm run version:check` verifies all sources agree (CI also compares against `main`).
 
 ### Submission
 
