@@ -34,8 +34,8 @@ if (fs.existsSync(packagePath)) {
   const androidSdkVersions = packageJson.sdkVersions?.android;
 
   if (!androidSdkVersions) {
-    console.warn(
-      "Could not find sdkVersions.android in react-native-google-mobile-ads package.json; skipping SDK patch.",
+    throw new Error(
+      "Could not find sdkVersions.android in react-native-google-mobile-ads package.json.",
     );
   } else if (androidSdkVersions.googleMobileAds === targetVersion) {
     console.log(`Google Mobile Ads SDK already pinned to ${targetVersion}.`);
@@ -45,8 +45,8 @@ if (fs.existsSync(packagePath)) {
     console.log(`Pinned Google Mobile Ads SDK to ${targetVersion}.`);
   }
 } else {
-  console.warn(
-    "react-native-google-mobile-ads is not installed yet; skipping SDK patch.",
+  throw new Error(
+    `Cannot patch Google Mobile Ads SDK: ${packagePath} not found.`,
   );
 }
 
@@ -88,42 +88,7 @@ if (fs.existsSync(bundleHermesTaskPath)) {
     fs.writeFileSync(bundleHermesTaskPath, updatedTaskSource);
   }
 } else {
-  console.warn(
-    "React Native Gradle bundle task not found; skipping Metro cache patch.",
+  throw new Error(
+    `Cannot patch React Native Gradle bundle task: ${bundleHermesTaskPath} not found.`,
   );
-}
-
-const taskSource = fs.readFileSync(bundleHermesTaskPath, "utf8");
-let updatedTaskSource = taskSource;
-const taskPatches = [
-  {
-    line: '          add("--reset-cache")\n',
-    replacement:
-      "          // Keep Metro cache for reliable local release builds.\n",
-    label: "Metro cache reset",
-  },
-  {
-    line: '          add("--verbose")\n',
-    replacement:
-      "          // Keep Expo export non-verbose to avoid local Metro stalls.\n",
-    label: "Expo export verbose mode",
-  },
-];
-
-for (const patch of taskPatches) {
-  if (updatedTaskSource.includes(patch.line)) {
-    updatedTaskSource = updatedTaskSource.replace(
-      patch.line,
-      patch.replacement,
-    );
-    console.log(`Disabled ${patch.label} in React Native Gradle bundle task.`);
-  } else {
-    console.log(
-      `React Native Gradle bundle task already skips ${patch.label}.`,
-    );
-  }
-}
-
-if (updatedTaskSource !== taskSource) {
-  fs.writeFileSync(bundleHermesTaskPath, updatedTaskSource);
 }
