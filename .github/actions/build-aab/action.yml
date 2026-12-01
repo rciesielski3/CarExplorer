@@ -20,6 +20,26 @@ inputs:
   car-images-api-key:
     description: Car images API key (EXPO_PUBLIC_CAR_IMAGES_API_KEY)
     required: true
+  enable-ads:
+    description: '"true" or "false" (EXPO_PUBLIC_ENABLE_ADS)'
+    required: false
+    default: 'false'
+  use-test-ads:
+    description: '"true" or "false" (EXPO_PUBLIC_USE_TEST_ADS). Must be "false" for a release unless allow-test-ads is "true"'
+    required: false
+    default: 'true'
+  allow-test-ads:
+    description: 'Set "true" only for non-release builds (PR check) to let enable-ads=true run with test ads'
+    required: false
+    default: 'false'
+  banner-id:
+    description: AdMob Android banner ad unit ID (EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID)
+    required: false
+    default: ''
+  revenuecat-key:
+    description: RevenueCat Android public SDK key (EXPO_PUBLIC_REVENUECAT_ANDROID_KEY)
+    required: false
+    default: ''
 
 runs:
   using: composite
@@ -42,6 +62,35 @@ runs:
           fi
         done
 
+    # With ads on, a release must never ship Google test IDs, test-ads mode or a missing RevenueCat key.
+    - name: Validate monetization inputs
+      shell: bash
+      env:
+        ENABLE_ADS: ${{ inputs.enable-ads }}
+        USE_TEST_ADS: ${{ inputs.use-test-ads }}
+        ALLOW_TEST_ADS: ${{ inputs.allow-test-ads }}
+        ADMOB_APP_ID: ${{ inputs.admob-app-id }}
+        BANNER_ID: ${{ inputs.banner-id }}
+        REVENUECAT_KEY: ${{ inputs.revenuecat-key }}
+      run: |
+        fail() { echo "::error::$1"; exit 1; }
+        TEST_ID_MARKER="3940256099942544"
+
+        case "$ENABLE_ADS" in true|false) ;; *) fail "enable-ads must be exactly 'true' or 'false' (got '$ENABLE_ADS')" ;; esac
+        case "$USE_TEST_ADS" in true|false) ;; *) fail "use-test-ads must be exactly 'true' or 'false' (got '$USE_TEST_ADS')" ;; esac
+
+        [ "$ENABLE_ADS" = "true" ] || exit 0
+
+        if [ "$USE_TEST_ADS" != "false" ]; then
+          [ "$ALLOW_TEST_ADS" = "true" ] || fail "enable-ads=true with use-test-ads=$USE_TEST_ADS would ship test ads; set use-test-ads=false"
+          exit 0
+        fi
+
+        case "$ADMOB_APP_ID" in *"$TEST_ID_MARKER"*) fail "admob-app-id is a Google test ID" ;; esac
+        [ -n "$BANNER_ID" ] || fail "banner-id is empty while ads are enabled with real IDs"
+        case "$BANNER_ID" in *"$TEST_ID_MARKER"*) fail "banner-id is a Google test ID" ;; esac
+        [ -n "$REVENUECAT_KEY" ] || fail "revenuecat-key is empty while ads are enabled with real IDs"
+
     - name: Decode keystore
       id: keystore
       shell: bash
@@ -62,6 +111,10 @@ runs:
         CAREXPLORER_UPLOAD_KEY_PASSWORD: ${{ inputs.key-password }}
         EXPO_PUBLIC_ADMOB_ANDROID_APP_ID: ${{ inputs.admob-app-id }}
         EXPO_PUBLIC_CAR_IMAGES_API_KEY: ${{ inputs.car-images-api-key }}
+        EXPO_PUBLIC_ENABLE_ADS: ${{ inputs.enable-ads }}
+        EXPO_PUBLIC_USE_TEST_ADS: ${{ inputs.use-test-ads }}
+        EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID: ${{ inputs.banner-id }}
+        EXPO_PUBLIC_REVENUECAT_ANDROID_KEY: ${{ inputs.revenuecat-key }}
       run: |
         chmod +x gradlew
         ./gradlew clean bundleRelease --no-daemon

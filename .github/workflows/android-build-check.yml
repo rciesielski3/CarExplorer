@@ -64,3 +64,10 @@ jobs:
           key-password: check-only
           admob-app-id: ca-app-pub-3940256099942544~3347511713
           car-images-api-key: pr-build-check
+          # Exercise the ads path with Google test IDs; the RevenueCat key is a placeholder that
+          # the gate accepts only because use-test-ads=true and allow-test-ads=true.
+          enable-ads: 'true'
+          use-test-ads: 'true'
+          allow-test-ads: 'true'
+          banner-id: ca-app-pub-3940256099942544/6300978111
+          revenuecat-key: pr-build-check

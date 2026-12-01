@@ -3,6 +3,7 @@ export interface MonetizationEnvironment {
   useTestAds?: string;
   androidAppId?: string;
   androidBannerAdUnitId?: string;
+  revenueCatAndroidKey?: string;
 }
 
 export interface MonetizationConfig {
@@ -10,6 +11,7 @@ export interface MonetizationConfig {
   readonly useTestAds: boolean;
   readonly androidAppId: string | null;
   readonly androidBannerAdUnitId: string | null;
+  readonly revenueCatAndroidKey: string;
 }
 
 export const TEST_ANDROID_APP_ID = "ca-app-pub-3940256099942544~3347511713";
@@ -21,6 +23,7 @@ export const MONETIZATION_DEFAULTS: MonetizationConfig = {
   useTestAds: true,
   androidAppId: null,
   androidBannerAdUnitId: null,
+  revenueCatAndroidKey: "",
 };
 
 const isEnabled = (value: string | undefined): boolean =>
@@ -29,7 +32,10 @@ const isEnabled = (value: string | undefined): boolean =>
 export const createMonetizationConfig = (
   environment: MonetizationEnvironment
 ): MonetizationConfig => {
-  const useTestAds = environment.useTestAds?.toLowerCase() !== "false";
+  // Dev builds must never serve real ads, whatever the env says.
+  const isDev = typeof __DEV__ !== "undefined" && __DEV__;
+  const useTestAds = isDev || environment.useTestAds?.toLowerCase() !== "false";
+  const revenueCatAndroidKey = environment.revenueCatAndroidKey?.trim() ?? "";
   const androidAppId = useTestAds
     ? TEST_ANDROID_APP_ID
     : environment.androidAppId?.trim();
@@ -40,7 +46,7 @@ export const createMonetizationConfig = (
     isEnabled(environment.enableAds) && !!androidAppId && !!androidBannerAdUnitId;
 
   if (!adsEnabled) {
-    return MONETIZATION_DEFAULTS;
+    return { ...MONETIZATION_DEFAULTS, revenueCatAndroidKey };
   }
 
   return {
@@ -48,6 +54,7 @@ export const createMonetizationConfig = (
     useTestAds,
     androidAppId,
     androidBannerAdUnitId,
+    revenueCatAndroidKey,
   };
 };
 
@@ -56,4 +63,5 @@ export const monetizationConfig = createMonetizationConfig({
   useTestAds: process.env.EXPO_PUBLIC_USE_TEST_ADS,
   androidAppId: process.env.EXPO_PUBLIC_ADMOB_ANDROID_APP_ID,
   androidBannerAdUnitId: process.env.EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID,
+  revenueCatAndroidKey: process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY,
 });
