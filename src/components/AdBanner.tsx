@@ -11,19 +11,20 @@ import { createGlobalStyles } from "@/constants/GlobalStyles";
 import { monetizationConfig } from "../config/monetizationConfig";
 import { useTheme } from "../context/ThemeContext";
 import { usePremium } from "../context/PremiumContext";
+import { shouldShowAds } from "../domain/entitlement";
+import { useAdsConsent } from "../services/adsConsent";
 
 const AdBanner = () => {
   const { theme } = useTheme();
-  const { isPremium, isHydrated } = usePremium();
+  const { entitlement } = usePremium();
   const styles = createGlobalStyles(theme);
+  const { adsReady } = useAdsConsent();
   const [adFailed, setAdFailed] = React.useState(false);
 
-  // Don't show ads if premium or ads not enabled
+  // Render nothing until consent is resolved and the SDK is initialized.
   if (
-    !isHydrated ||
-    isPremium ||
+    !shouldShowAds(entitlement, { canRequestAds: adsReady }, monetizationConfig) ||
     Platform.OS !== "android" ||
-    !monetizationConfig.adsEnabled ||
     !monetizationConfig.androidBannerAdUnitId ||
     adFailed
   ) {
@@ -40,10 +41,6 @@ const AdBanner = () => {
         unitId={unitId}
         size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
         requestOptions={{
-          // Note: maxAdContentRating is no longer part of per-request
-          // RequestOptions in this SDK version. Content rating is now set
-          // globally via mobileAds().setRequestConfiguration({
-          // maxAdContentRating: MaxAdContentRating.G }) at app startup.
           requestNonPersonalizedAdsOnly: true,
         }}
         onAdFailedToLoad={() => setAdFailed(true)}

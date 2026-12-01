@@ -38,7 +38,6 @@
   "aiAnswerHybridVsEv": "Wählen Sie ein EV, wenn Sie regelmäßig laden können und Ihre Fahrten zur realen Reichweite passen. Ein Hybrid ist einfacher bei langen Strecken, fehlender Heimladung oder wenn Sie nur den Verbrauch senken möchten.",
   "aiAnswerTurbo": "Ein Turbo nutzt Abgasenergie, um mehr Luft in den Motor zu drücken und aus kleinerem Hubraum mehr Leistung zu holen. Er kann Leistung und Effizienz verbessern, braucht aber gutes Öl und regelmäßige Wartung.",
   "aiAnswerMaintenance": "Ölwechsel, Reifen, Bremsen, Flüssigkeiten, Batteriezustand und Servicebelege sagen mehr aus als eine glänzende Karosserie. Prüfen Sie vor dem Kauf überfällige Wartung und wiederkehrende Warnleuchten.",
-  "aiThinking": "Denke nach...",
   "aiNoMatch": "Fragen Sie zum Beispiel nach Motoren, EVs, VINs, Kauftipps oder Antriebsunterschieden.",
   "quickVinSubtitle": "Lesen Sie wichtige Fahrzeugdaten vor Gespräch oder Kauf aus.",
   "quickExploreSubtitle": "Durchsuchen Sie Marken, Modelljahre und Fahrzeugtypen.",
@@ -146,5 +145,16 @@
   "compareFuelType": "Kraftstofftyp",
   "compareTransmission": "Getriebe",
   "compareTopSpeed": "Höchstgeschwindigkeit",
-  "unitSystem": "Einheitensystem"
+  "unitSystem": "Einheitensystem",
+  "premiumActive": "Werbung entfernt",
+  "premiumBuy": "Werbung entfernen",
+  "premiumRestore": "Käufe wiederherstellen",
+  "premiumPending": "Kauf ausstehend. Die Werbung wird nach Abschluss entfernt.",
+  "premiumUnavailable": "Der Kauf ist derzeit nicht verfügbar. Bitte später erneut versuchen.",
+  "premiumError": "Kauf fehlgeschlagen. Bitte erneut versuchen.",
+  "premiumRestoreNone": "Kein früherer Kauf gefunden.",
+  "premiumRestoreError": "Käufe konnten nicht wiederhergestellt werden. Prüfe deine Verbindung.",
+  "privacyOptions": "Datenschutzoptionen",
+  "premium": "Werbung entfernen",
+  "premiumUnconfirmed": "Der Kauf konnte nicht bestätigt werden. Tippe auf „Käufe wiederherstellen“."
 }

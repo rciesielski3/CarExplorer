@@ -4,20 +4,30 @@ import TestRenderer, { act } from "react-test-renderer";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import SettingsScreen from "../SettingsScreen";
-import { PremiumProvider, usePremium } from "../../context/PremiumContext";
+import Purchases from "react-native-purchases";
+import { PremiumProvider } from "../../context/PremiumContext";
 import { ThemeProvider } from "../../context/ThemeContext";
 import { LanguageProvider } from "../../context/LanguageContext";
-import {
-  FavoritesProvider,
-  useFavorites,
-} from "../../context/FavoritesContext";
-import { CompareProvider, useCompare } from "../../context/CompareContext";
+import { FavoritesProvider } from "../../context/FavoritesContext";
+import { CompareProvider } from "../../context/CompareContext";
 import { SettingsProvider } from "../../context/SettingsContext";
 import { FAVORITES_STORAGE_KEY } from "../../services/favoritesStorage";
 
 jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );
+
+jest.mock("../../config/monetizationConfig", () => ({
+  monetizationConfig: { adsEnabled: true, revenueCatAndroidKey: "test_key" },
+}));
+const mockConfig: { adsEnabled: boolean } = jest.requireMock(
+  "../../config/monetizationConfig"
+).monetizationConfig;
+
+jest.mock("../../services/adsConsent", () => ({
+  isPrivacyOptionsRequired: jest.fn(),
+  showPrivacyOptions: jest.fn(),
+}));
 
 jest.mock("react-i18next", () => ({
   useTranslation: () => ({
@@ -70,6 +80,8 @@ jest.mock("@/constants/GlobalStyles", () => ({
   createGlobalStyles: () => ({
     title: {},
     settingRow: {},
+    unitButton: {},
+    unitButtonText: {},
     settingLabel: {},
     adBannerContainer: {},
     emptyText: {},
@@ -89,6 +101,20 @@ jest.mock("@/constants/Colors", () => ({
     },
   },
 }));
+
+const mockPurchases = Purchases as unknown as {
+  getCustomerInfo: jest.Mock;
+  getProducts: jest.Mock;
+  purchaseStoreProduct: jest.Mock;
+  restorePurchases: jest.Mock;
+};
+const mockConsent = jest.requireMock("../../services/adsConsent") as {
+  isPrivacyOptionsRequired: jest.Mock;
+  showPrivacyOptions: jest.Mock;
+};
+const info = (premium: boolean) => ({
+  entitlements: { active: premium ? { no_ads: { isActive: true } } : {} },
+});
 
 const renderSettingsScreen = async () => {
   let renderer: TestRenderer.ReactTestRenderer;
@@ -118,101 +144,181 @@ describe("SettingsScreen", () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
     jest.clearAllMocks();
+    mockPurchases.getCustomerInfo.mockResolvedValue(info(false));
+    mockPurchases.getProducts.mockResolvedValue([
+      { identifier: "remove_ads", priceString: "1,99 zł" },
+    ]);
+    mockPurchases.restorePurchases.mockResolvedValue(info(false));
+    mockConfig.adsEnabled = true;
+    mockConsent.isPrivacyOptionsRequired.mockResolvedValue(false);
+    mockConsent.showPrivacyOptions.mockResolvedValue(undefined);
   });
 
-  it("premium toggle appears in settings", async () => {
+  it("shows buy with the store price and restore for free users, no premium switch", async () => {
     const renderer = await renderSettingsScreen();
-    const switches = renderer.root.findAllByType(Switch);
-
-    // Should have at least 2 switches: dark mode and premium toggle
-    expect(switches.length).toBeGreaterThanOrEqual(2);
+    const buy = renderer.root.findByProps({ testID: "premium-buy" });
+    const texts = buy.findAllByType(Text).map((n) => n.props.children);
+    expect(texts).toContain("1,99 zł");
+    expect(buy.props.disabled).toBe(false);
+    expect(renderer.root.findAllByProps({ testID: "premium-restore" }).length).toBeGreaterThan(0);
+    // dark mode is the only Switch left
+    expect(renderer.root.findAllByType(Switch)).toHaveLength(1);
   });
 
-  it("premium toggle reflects isPremium state", async () => {
-    const { usePremium } = require("../../context/PremiumContext");
-    let premiumContext: ReturnType<typeof usePremium>;
-
-    const Probe = () => {
-      premiumContext = usePremium();
-      return <SettingsScreen />;
-    };
-
-    let renderer!: TestRenderer.ReactTestRenderer;
-
+  it("buy stays tappable without a price and explains unavailability", async () => {
+    mockPurchases.getProducts.mockResolvedValue([]);
+    const renderer = await renderSettingsScreen();
+    const buy = renderer.root.findByProps({ testID: "premium-buy" });
+    expect(buy.props.disabled).toBe(false);
     await act(async () => {
-      renderer = TestRenderer.create(
-        <ThemeProvider>
-          <LanguageProvider>
-            <SettingsProvider>
-              <PremiumProvider>
-                <FavoritesProvider>
-                  <CompareProvider>
-                    <Probe />
-                  </CompareProvider>
-                </FavoritesProvider>
-              </PremiumProvider>
-            </SettingsProvider>
-          </LanguageProvider>
-        </ThemeProvider>,
-      );
+      await buy.props.onPress();
     });
+    expect(mockPurchases.purchaseStoreProduct).not.toHaveBeenCalled();
+    expect(
+      String(renderer.root.findByProps({ testID: "premium-message" }).props.children)
+    ).toContain("unavailable");
+  });
 
-    const switches = renderer.root.findAllByType(Switch);
-    const premiumSwitch = switches.find((sw) => sw.props.accessible === true);
-
-    expect(premiumSwitch?.props.value).toBe(false);
-
+  it("successful purchase replaces buy/restore with the active state", async () => {
+    mockPurchases.purchaseStoreProduct.mockResolvedValue({
+      customerInfo: info(true),
+    });
+    const renderer = await renderSettingsScreen();
     await act(async () => {
-      await premiumContext.setIsPremium(true);
+      await renderer.root.findByProps({ testID: "premium-buy" }).props.onPress();
     });
+    expect(renderer.root.findAllByProps({ testID: "premium-active" }).length).toBeGreaterThan(0);
+    expect(renderer.root.findAllByProps({ testID: "premium-buy" })).toHaveLength(0);
+  });
 
-    const updatedSwitches = renderer.root.findAllByType(Switch);
-    const updatedPremiumSwitch = updatedSwitches.find(
-      (sw) => sw.props.accessible === true,
+  it("pending purchase shows a message and keeps buy visible", async () => {
+    mockPurchases.purchaseStoreProduct.mockRejectedValue({ code: "20" });
+    const renderer = await renderSettingsScreen();
+    await act(async () => {
+      await renderer.root.findByProps({ testID: "premium-buy" }).props.onPress();
+    });
+    const msg = renderer.root.findByProps({ testID: "premium-message" });
+    expect(String(msg.props.children)).toContain("pending");
+    expect(renderer.root.findAllByProps({ testID: "premium-buy" }).length).toBeGreaterThan(0);
+  });
+
+  it("cancelled purchase shows no error message", async () => {
+    mockPurchases.purchaseStoreProduct.mockRejectedValue({ code: "1" });
+    const renderer = await renderSettingsScreen();
+    await act(async () => {
+      await renderer.root.findByProps({ testID: "premium-buy" }).props.onPress();
+    });
+    expect(renderer.root.findAllByProps({ testID: "premium-message" })).toHaveLength(0);
+  });
+
+  it("unconfirmed purchase points the user to Restore, not 'not charged'", async () => {
+    mockPurchases.purchaseStoreProduct.mockResolvedValue({
+      customerInfo: info(false),
+    });
+    const renderer = await renderSettingsScreen();
+    await act(async () => {
+      await renderer.root.findByProps({ testID: "premium-buy" }).props.onPress();
+    });
+    const text = String(
+      renderer.root.findByProps({ testID: "premium-message" }).props.children
     );
-
-    expect(updatedPremiumSwitch?.props.value).toBe(true);
+    expect(text).toContain("could not be confirmed");
+    expect(text).not.toContain("not charged");
   });
 
-  it("toggling premium calls setIsPremium", async () => {
-    const { usePremium } = require("../../context/PremiumContext");
-    let premiumContext: ReturnType<typeof usePremium>;
+  it("does not query privacy options when ads are disabled", async () => {
+    mockConfig.adsEnabled = false;
+    mockConsent.isPrivacyOptionsRequired.mockResolvedValue(true);
+    const renderer = await renderSettingsScreen();
+    expect(mockConsent.isPrivacyOptionsRequired).not.toHaveBeenCalled();
+    expect(renderer.root.findAllByProps({ testID: "privacy-options" })).toHaveLength(0);
+  });
 
-    const Probe = () => {
-      premiumContext = usePremium();
-      return <SettingsScreen />;
-    };
+  it.each([["3"], ["10"], ["11"]])(
+    "thrown billing error code %s on buy shows the error message and re-enables buttons",
+    async (code) => {
+      mockPurchases.purchaseStoreProduct.mockRejectedValue({ code });
+      const renderer = await renderSettingsScreen();
+      await act(async () => {
+        await renderer.root.findByProps({ testID: "premium-buy" }).props.onPress();
+      });
+      expect(
+        String(renderer.root.findByProps({ testID: "premium-message" }).props.children)
+      ).toContain("Purchase failed");
+      expect(renderer.root.findByProps({ testID: "premium-buy" }).props.disabled).toBe(false);
+      expect(renderer.root.findByProps({ testID: "premium-restore" }).props.disabled).toBe(false);
+    }
+  );
 
-    let renderer!: TestRenderer.ReactTestRenderer;
+  it.each([["3"], ["10"], ["11"]])(
+    "thrown billing error code %s on restore shows the error message and re-enables buttons",
+    async (code) => {
+      mockPurchases.restorePurchases.mockRejectedValue({ code });
+      const renderer = await renderSettingsScreen();
+      await act(async () => {
+        await renderer.root.findByProps({ testID: "premium-restore" }).props.onPress();
+      });
+      expect(
+        String(renderer.root.findByProps({ testID: "premium-message" }).props.children)
+      ).toContain("Could not restore");
+      expect(renderer.root.findByProps({ testID: "premium-buy" }).props.disabled).toBe(false);
+      expect(renderer.root.findByProps({ testID: "premium-restore" }).props.disabled).toBe(false);
+    }
+  );
 
+  it("with the product failing to load (billing unavailable) tapping buy explains why instead of doing nothing", async () => {
+    mockPurchases.getProducts.mockRejectedValue({ code: "3" });
+    const renderer = await renderSettingsScreen();
+    const buy = renderer.root.findByProps({ testID: "premium-buy" });
+    expect(buy.props.disabled).toBe(false);
     await act(async () => {
-      renderer = TestRenderer.create(
-        <ThemeProvider>
-          <LanguageProvider>
-            <SettingsProvider>
-              <PremiumProvider>
-                <FavoritesProvider>
-                  <CompareProvider>
-                    <Probe />
-                  </CompareProvider>
-                </FavoritesProvider>
-              </PremiumProvider>
-            </SettingsProvider>
-          </LanguageProvider>
-        </ThemeProvider>,
-      );
+      await buy.props.onPress();
     });
+    expect(
+      String(renderer.root.findByProps({ testID: "premium-message" }).props.children)
+    ).toContain("unavailable");
+  });
 
-    const switches = renderer.root.findAllByType(Switch);
-    const premiumSwitch = switches.find((sw) => sw.props.accessible === true);
-
-    expect(premiumSwitch).toBeDefined();
-
+  it("failed purchase shows an error message", async () => {
+    mockPurchases.purchaseStoreProduct.mockRejectedValue(new Error("boom"));
+    const renderer = await renderSettingsScreen();
     await act(async () => {
-      premiumSwitch?.props.onValueChange(true);
+      await renderer.root.findByProps({ testID: "premium-buy" }).props.onPress();
     });
+    expect(
+      String(renderer.root.findByProps({ testID: "premium-message" }).props.children)
+    ).toContain("failed");
+  });
 
-    expect(premiumContext.isPremium).toBe(true);
+  it("restore with an active entitlement unlocks premium", async () => {
+    mockPurchases.restorePurchases.mockResolvedValue(info(true));
+    const renderer = await renderSettingsScreen();
+    await act(async () => {
+      await renderer.root.findByProps({ testID: "premium-restore" }).props.onPress();
+    });
+    expect(renderer.root.findAllByProps({ testID: "premium-active" }).length).toBeGreaterThan(0);
+  });
+
+  it("restore with nothing to restore shows a message", async () => {
+    const renderer = await renderSettingsScreen();
+    await act(async () => {
+      await renderer.root.findByProps({ testID: "premium-restore" }).props.onPress();
+    });
+    expect(
+      String(renderer.root.findByProps({ testID: "premium-message" }).props.children)
+    ).toContain("No previous purchase");
+  });
+
+  it("privacy options row is hidden unless required and opens the form when pressed", async () => {
+    const hidden = await renderSettingsScreen();
+    expect(hidden.root.findAllByProps({ testID: "privacy-options" })).toHaveLength(0);
+
+    mockConsent.isPrivacyOptionsRequired.mockResolvedValue(true);
+    const shown = await renderSettingsScreen();
+    await act(async () => {
+      shown.root.findByProps({ testID: "privacy-options" }).props.onPress();
+    });
+    expect(mockConsent.showPrivacyOptions).toHaveBeenCalledTimes(1);
   });
 
   it("clear favorites button appears", async () => {
@@ -227,12 +333,9 @@ describe("SettingsScreen", () => {
     const renderer = await renderSettingsScreen();
     // Filter to the action buttons (reset / clear favorites / about), which
     // are the only TouchableOpacity elements with accessibilityRole="button".
-    const buttons = renderer.root
-      .findAllByType(TouchableOpacity)
-      .filter((button) => button.props.accessibilityRole === "button");
-
-    // Find the clear favorites button (second button after reset data)
-    const clearFavoritesButton = buttons[1];
+    const clearFavoritesButton = renderer.root.findByProps({
+      testID: "clear-favorites-button",
+    });
 
     await act(async () => {
       clearFavoritesButton.props.onPress();
@@ -281,10 +384,9 @@ describe("SettingsScreen", () => {
     // are the only TouchableOpacity elements with accessibilityRole="button".
     // This avoids relying on a raw index, which breaks whenever unrelated
     // buttons (e.g. the unit system toggle) are added earlier in the tree.
-    const buttons = renderer.root
-      .findAllByType(TouchableOpacity)
-      .filter((button) => button.props.accessibilityRole === "button");
-    const clearFavoritesButton = buttons[1];
+    const clearFavoritesButton = renderer.root.findByProps({
+      testID: "clear-favorites-button",
+    });
 
     // Open the modal
     await act(async () => {
@@ -354,10 +456,9 @@ describe("SettingsScreen", () => {
     // are the only TouchableOpacity elements with accessibilityRole="button".
     // This avoids relying on a raw index, which breaks whenever unrelated
     // buttons (e.g. the unit system toggle) are added earlier in the tree.
-    const buttons = renderer.root
-      .findAllByType(TouchableOpacity)
-      .filter((button) => button.props.accessibilityRole === "button");
-    const clearFavoritesButton = buttons[1];
+    const clearFavoritesButton = renderer.root.findByProps({
+      testID: "clear-favorites-button",
+    });
 
     // Open the modal
     await act(async () => {
@@ -408,9 +509,9 @@ describe("SettingsScreen", () => {
 
     try {
       const renderer = await renderSettingsScreen();
-      const clearFavoritesButton = renderer.root
-        .findAllByType(TouchableOpacity)
-        .filter((button) => button.props.accessibilityRole === "button")[1];
+      const clearFavoritesButton = renderer.root.findByProps({
+        testID: "clear-favorites-button",
+      });
 
       await act(async () => {
         clearFavoritesButton.props.onPress();

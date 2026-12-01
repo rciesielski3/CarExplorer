@@ -24,7 +24,11 @@ Configure these under **Settings → Secrets and variables → Actions**:
 | `KEY_PASSWORD` | Key password from `.env.release.local` |
 | `PLAY_STORE_SERVICE_ACCOUNT_JSON` | Service account JSON for Google Play. See https://github.com/r0adkll/upload-google-play#setup |
 | `EXPO_PUBLIC_ADMOB_ANDROID_APP_ID` | Production AdMob App ID (`ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY`). The build fails if it is empty. |
+| `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID` | Production AdMob banner ad unit ID (`ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ`). The release build runs with `enable-ads=true`, `use-test-ads=false` and fails if this is empty or a Google test ID (`3940256099942544`). |
+| `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` | RevenueCat Android public SDK key (`goog_...`). The release build fails if it is empty. |
 | `CAR_IMAGES_API_KEY` | Car images API key, passed to the build as `EXPO_PUBLIC_CAR_IMAGES_API_KEY`. |
+
+`eas.json` is not used by CI (Gradle `bundleRelease`); its `env` blocks only apply to local `eas build`, where ads stay off.
 
 Keystore certificate SHA1 (for reference): `AC:F5:2A:DD:61:C8:8B:AA:B7:54:74:F9:B2:D5:6E:7E:9F:00:A4:E3`
 

@@ -17,13 +17,18 @@ import { AboutModal, ConfirmModal, ScreenContainer } from "../components";
 import { useFavorites } from "../context/FavoritesContext";
 import { useCompare } from "../context/CompareContext";
 import { Colors } from "@/constants/Colors";
+import { monetizationConfig } from "../config/monetizationConfig";
+import {
+  isPrivacyOptionsRequired,
+  showPrivacyOptions,
+} from "../services/adsConsent";
 
 const SettingsScreen = () => {
   const { t } = useTranslation();
 
   const { language, setLanguage } = useAppLanguage();
   const { theme, toggleTheme } = useTheme();
-  const { isPremium, setIsPremium } = usePremium();
+  const { isPremium, price, purchase, restore, setDevOverride } = usePremium();
   const { clearFavorites } = useFavorites();
   const { resetCompare } = useCompare();
   const { settings, setPreferredUnitSystem } = useSettings();
@@ -34,6 +39,86 @@ const SettingsScreen = () => {
   const [resetSuccess, setResetSuccess] = React.useState(false);
   const [showClearFavoritesModal, setShowClearFavoritesModal] = React.useState(false);
   const [clearFavoritesSuccess, setClearFavoritesSuccess] = React.useState(false);
+
+  const [billingMessage, setBillingMessage] = React.useState<string | null>(
+    null
+  );
+  const [billingBusy, setBillingBusy] = React.useState(false);
+  const [privacyOptionsRequired, setPrivacyOptionsRequired] =
+    React.useState(false);
+
+  React.useEffect(() => {
+    if (!monetizationConfig.adsEnabled) return;
+    let active = true;
+    isPrivacyOptionsRequired()
+      .then((required) => {
+        if (active) setPrivacyOptionsRequired(required);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleBuy = async () => {
+    setBillingBusy(true);
+    setBillingMessage(null);
+    let outcome: Awaited<ReturnType<typeof purchase>>;
+    try {
+      outcome = await purchase();
+    } catch {
+      outcome = { status: "error" };
+    } finally {
+      setBillingBusy(false);
+    }
+    switch (outcome.status) {
+      case "pending":
+        setBillingMessage(
+          t("premiumPending", "Purchase pending. Ads will be removed once it completes.")
+        );
+        break;
+      case "unavailable":
+        setBillingMessage(
+          t("premiumUnavailable", "Purchase is unavailable right now. Try again later.")
+        );
+        break;
+      case "unconfirmed":
+        setBillingMessage(
+          t(
+            "premiumUnconfirmed",
+            "Purchase could not be confirmed. Tap Restore purchases."
+          )
+        );
+        break;
+      case "error":
+        setBillingMessage(t("premiumError", "Purchase failed. Please try again."));
+        break;
+      default:
+        break;
+    }
+  };
+
+  const handleRestore = async () => {
+    setBillingBusy(true);
+    setBillingMessage(null);
+    let outcome: Awaited<ReturnType<typeof restore>>;
+    try {
+      outcome = await restore();
+    } catch {
+      outcome = { status: "error" };
+    } finally {
+      setBillingBusy(false);
+    }
+    if (outcome.status === "free") {
+      setBillingMessage(
+        t("premiumRestoreNone", "No previous purchase found.")
+      );
+    } else if (outcome.status === "error") {
+      setBillingMessage(
+        t("premiumRestoreError", "Could not restore purchases. Check your connection.")
+      );
+    }
+  };
 
   const handleReset = () => {
     clearFavorites();
@@ -84,13 +169,72 @@ const SettingsScreen = () => {
         </View>
         <View style={styles.settingRow}>
           <Text style={styles.settingLabel}>{t("premium", "Remove Ads")}</Text>
-          <Switch
-            value={isPremium}
-            onValueChange={setIsPremium}
-            accessible={true}
-            accessibilityLabel={t("premiumAccessibility", "Toggle ad-free mode")}
-          />
+          {isPremium ? (
+            <Text testID="premium-active" style={styles.settingLabel}>
+              {t("premiumActive", "Ads removed")}
+            </Text>
+          ) : (
+            <TouchableOpacity
+              testID="premium-buy"
+              accessibilityRole="button"
+              accessibilityLabel={t("premiumBuy", "Remove ads")}
+              style={styles.unitButton}
+              disabled={billingBusy}
+              onPress={handleBuy}
+            >
+              <Text style={styles.unitButtonText}>
+                {price ?? t("premiumBuy", "Remove ads")}
+              </Text>
+            </TouchableOpacity>
+          )}
         </View>
+        {!isPremium && (
+          <TouchableOpacity
+            testID="premium-restore"
+            accessibilityRole="button"
+            style={styles.settingRow}
+            disabled={billingBusy}
+            onPress={handleRestore}
+          >
+            <Text style={styles.settingLabel}>
+              {t("premiumRestore", "Restore purchases")}
+            </Text>
+          </TouchableOpacity>
+        )}
+        {billingMessage && (
+          <Text testID="premium-message" style={styles.emptyText}>
+            {billingMessage}
+          </Text>
+        )}
+        {__DEV__ && (
+          <TouchableOpacity
+            testID="premium-dev-override"
+            accessibilityRole="button"
+            style={styles.settingRow}
+            onPress={() => setDevOverride(isPremium ? "free" : "premium")}
+          >
+            <Text style={styles.settingLabel}>Dev: toggle premium</Text>
+          </TouchableOpacity>
+        )}
+        {privacyOptionsRequired && (
+          <TouchableOpacity
+            testID="privacy-options"
+            accessibilityRole="button"
+            style={styles.settingRow}
+            onPress={() => {
+              showPrivacyOptions().catch(() => {});
+            }}
+          >
+            <Text style={styles.settingLabel}>
+              {t("privacyOptions", "Privacy options")}
+            </Text>
+            <Ionicons
+              name="chevron-forward"
+              size={18}
+              color={Colors[theme].icon}
+            />
+          </TouchableOpacity>
+        )}
         <View style={styles.settingRow}>
           <Text style={styles.settingLabel}>
             {t('unitSystem', 'Unit System')}
@@ -117,6 +261,7 @@ const SettingsScreen = () => {
           </View>
         </View>
         <TouchableOpacity
+          testID="reset-data-button"
           accessibilityRole="button"
           style={styles.settingRow}
           onPress={() => setShowResetModal(true)}
@@ -136,6 +281,7 @@ const SettingsScreen = () => {
           </Text>
         )}
         <TouchableOpacity
+          testID="clear-favorites-button"
           accessibilityRole="button"
           style={styles.settingRow}
           onPress={() => setShowClearFavoritesModal(true)}

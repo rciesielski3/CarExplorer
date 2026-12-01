@@ -72,6 +72,10 @@ updates:
       - dependency-name: "@react-native-async-storage/async-storage"
       # AdMob SDK: upgrade deliberately and re-verify ads and Play policy.
       - dependency-name: react-native-google-mobile-ads
+      # RevenueCat SDK: majors change native billing deps; upgrade deliberately and
+      # re-verify purchase/restore flows.
+      - dependency-name: react-native-purchases
+        update-types: ["version-update:semver-major"]
       # jest majors must match the jest bundled with jest-expo.
       - dependency-name: jest
         update-types: ["version-update:semver-major"]
