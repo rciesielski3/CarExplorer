@@ -22,6 +22,7 @@ import {
   DMSans_600SemiBold,
 } from "@expo-google-fonts/dm-sans";
 import * as SplashScreen from "expo-splash-screen";
+import { startAdsConsent } from "./src/services/adsConsent";
 import { perfMonitor } from "./src/utils/performanceMonitor";
 import "./i18n";
 
@@ -82,6 +83,10 @@ const AppContent = () => {
 };
 
 export default function App() {
+  React.useEffect(() => {
+    void startAdsConsent();
+  }, []);
+
   return (
     <LanguageProvider>
       <ThemeProvider>
