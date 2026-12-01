@@ -1,0 +1,64 @@
+name: Android Build Check
+
+# Builds the release bundle without any repository secret to catch Gradle/native/R8 breakage
+# before merge. Signed with a throwaway keystore, never uploaded anywhere. Path-filtered, so it
+# does not run on every PR: do NOT make it a required check in branch protection.
+on:
+  pull_request:
+    paths:
+      - 'android/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'app.json'
+      - 'app.config.js'
+      - '.github/actions/setup-android/**'
+      - '.github/actions/build-aab/**'
+      - '.github/workflows/android-build-check.yml'
+
+concurrency:
+  group: android-build-check-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  android-build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Setup Android
+        uses: ./.github/actions/setup-android
+
+      # Release Gradle tasks refuse to run without signing config, so generate a throwaway key.
+      - name: Create throwaway keystore
+        id: keystore
+        run: |
+          keytool -genkeypair -keystore "$RUNNER_TEMP/check.keystore" \
+            -storepass check-only -keypass check-only -alias check \
+            -keyalg RSA -keysize 2048 -validity 1 \
+            -dname "CN=PR build check,O=none,C=US"
+          echo "b64=$(base64 < "$RUNNER_TEMP/check.keystore" | tr -d '\n')" >> "$GITHUB_OUTPUT"
+
+      # Same build action as the release workflow, with non-secret placeholder values.
+      - name: Build AAB
+        uses: ./.github/actions/build-aab
+        with:
+          keystore-base64: ${{ steps.keystore.outputs.b64 }}
+          keystore-password: check-only
+          key-alias: check
+          key-password: check-only
+          admob-app-id: ca-app-pub-3940256099942544~3347511713
+          car-images-api-key: pr-build-check

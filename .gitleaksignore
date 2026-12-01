@@ -1,0 +1,17 @@
+# Historical gitleaks findings, reviewed 2026-12-01. One entry per finding (fingerprint = commit:file:rule:line).
+# 2 findings: CAR_IMAGES_API_KEY / SECRET literals in app.json (commit 58d3bdcb, since replaced by env placeholders).
+# 2 findings: CAREXPLORER_UPLOAD_* values in android/gradle.properties (commit 6fa2310c, since removed from the tree).
+# 6 findings: false positives (test placeholder values and an i18n question key).
+# OWNER ACTION: the history of this public repo still contains those real-looking secrets; ignoring them here only
+# silences the scan. Rotate the car-images API key/secret and the upload keystore passwords (see docs/android-release-signing.md).
+
+58d3bdcb7a22af04792a589ff874bbd3aae4bc25:src/api/__tests__/carImagesApi.test.ts:generic-api-key:48
+58d3bdcb7a22af04792a589ff874bbd3aae4bc25:app.json:generic-api-key:31
+58d3bdcb7a22af04792a589ff874bbd3aae4bc25:app.json:generic-api-key:32
+a5e2f86927d9a950fe2f506658c2a73b8d287275:src/api/__tests__/carImagesApi.test.ts:generic-api-key:86
+ffcafe7d4a8d21d6333b8d6e4b1bacea528b55c8:src/api/__tests__/carImagesApi.test.ts:generic-api-key:14
+6fa2310cb423f1da093567bcb11153cd95c3f776:android/gradle.properties:generic-api-key:62
+6fa2310cb423f1da093567bcb11153cd95c3f776:android/gradle.properties:generic-api-key:64
+3b45eedeeb0e6d62a469407ffc5f8a40f2f5f5bd:.git-rewrite/t/src/services/staticAiAssistant.ts:generic-api-key:84
+f0ffdb706a6cc5ceb3b29ff3eb28346d7fb8cfd2:src/services/staticAiAssistant.ts:generic-api-key:84
+3b45eedeeb0e6d62a469407ffc5f8a40f2f5f5bd:.git-rewrite/t/coverage/lcov-report/src/services/staticAiAssistant.ts.html:generic-api-key:1887
