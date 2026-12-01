@@ -2,8 +2,9 @@
   "expo": {
     "name": "CarExplorer",
     "slug": "car-explorer",
-    "version": "2.2.8",
+    "version": "2.2.9",
     "orientation": "portrait",
+    "newArchEnabled": false,
     "icon": "./assets/images/carexplorer512.png",
     "splash": {
       "image": "./assets/images/carexplorer512.png",
@@ -16,7 +17,7 @@
         "backgroundColor": "#ffffff"
       },
       "package": "com.adateo.carexplorer",
-      "versionCode": 78
+      "versionCode": 79
     },
     "ios": {
       "supportsTablet": true,
@@ -26,7 +27,19 @@
       "favicon": "./assets/images/favicon.png"
     },
     "assetBundlePatterns": ["**/*"],
-    "plugins": ["expo-font"],
+    "plugins": [
+      "expo-font",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "compileSdkVersion": 36,
+            "targetSdkVersion": 36,
+            "buildToolsVersion": "36.0.0"
+          }
+        }
+      ]
+    ],
     "extra": {
       "CAR_IMAGES_API_KEY": "${EXPO_PUBLIC_CAR_IMAGES_API_KEY}",
       "CAR_IMAGES_API_SECRET": "${EXPO_PUBLIC_CAR_IMAGES_API_SECRET}"
