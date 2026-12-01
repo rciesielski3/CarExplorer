@@ -1,0 +1,83 @@
+version: 2
+updates:
+  # Workflow actions. Dependabot bumps the commit SHA and the trailing "# vX" comment
+  # together. Composite actions under .github/actions are listed explicitly because "/"
+  # only covers .github/workflows.
+  - package-ecosystem: github-actions
+    directories:
+      - "/"
+      - "/.github/actions/setup-android"
+      - "/.github/actions/build-aab"
+      - "/.github/actions/verify-aab-signature"
+      - "/.github/actions/install-gitleaks"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "chore"
+      include: scope
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # npm: minor and patch updates grouped; majors arrive as separate PRs, except the
+  # Expo SDK 52 / React Native stack. Expo pins exact versions of React, React Native and
+  # the native modules per SDK, so ANY bump (even a patch) can break the native build or
+  # diverge from what the SDK was tested with. Those packages are ignored entirely and
+  # upgraded by hand with `npx expo install --fix` during an SDK migration.
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "chore"
+      include: scope
+    groups:
+      npm-minor-patch:
+        update-types:
+          - minor
+          - patch
+    ignore:
+      # React / React Native core and their type/test companions.
+      - dependency-name: react
+      - dependency-name: react-dom
+      - dependency-name: react-test-renderer
+      - dependency-name: "@types/react"
+      - dependency-name: react-native
+      - dependency-name: "@react-native/*"
+      # Expo SDK and everything Expo-versioned.
+      - dependency-name: expo
+      - dependency-name: "expo-*"
+      - dependency-name: jest-expo
+      - dependency-name: eslint-config-expo
+      - dependency-name: "@expo/*"
+      # Native modules pinned by the Expo SDK.
+      - dependency-name: react-native-reanimated
+      - dependency-name: react-native-screens
+      - dependency-name: react-native-gesture-handler
+      - dependency-name: react-native-safe-area-context
+      - dependency-name: react-native-webview
+      - dependency-name: react-native-web
+      - dependency-name: react-native-svg
+      - dependency-name: lottie-react-native
+      - dependency-name: "@react-native-picker/picker"
+      - dependency-name: "@react-native-async-storage/async-storage"
+      # AdMob SDK: upgrade deliberately and re-verify ads and Play policy.
+      - dependency-name: react-native-google-mobile-ads
+      # jest majors must match the jest bundled with jest-expo.
+      - dependency-name: jest
+        update-types: ["version-update:semver-major"]
+      # TypeScript: minor/major bumps are handled deliberately.
+      - dependency-name: typescript
+        update-types: ["version-update:semver-minor", "version-update:semver-major"]
+      # Other react-native-* packages: minor/patch allowed, majors need a native rebuild.
+      - dependency-name: "react-native-*"
+        update-types: ["version-update:semver-major"]
