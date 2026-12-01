@@ -165,12 +165,18 @@ describe("SettingsScreen", () => {
     expect(renderer.root.findAllByType(Switch)).toHaveLength(1);
   });
 
-  it("buy is disabled while the product price is not loaded", async () => {
+  it("buy stays tappable without a price and explains unavailability", async () => {
     mockPurchases.getProducts.mockResolvedValue([]);
     const renderer = await renderSettingsScreen();
+    const buy = renderer.root.findByProps({ testID: "premium-buy" });
+    expect(buy.props.disabled).toBe(false);
+    await act(async () => {
+      await buy.props.onPress();
+    });
+    expect(mockPurchases.purchaseStoreProduct).not.toHaveBeenCalled();
     expect(
-      renderer.root.findByProps({ testID: "premium-buy" }).props.disabled
-    ).toBe(true);
+      String(renderer.root.findByProps({ testID: "premium-message" }).props.children)
+    ).toContain("unavailable");
   });
 
   it("successful purchase replaces buy/restore with the active state", async () => {
@@ -226,6 +232,51 @@ describe("SettingsScreen", () => {
     const renderer = await renderSettingsScreen();
     expect(mockConsent.isPrivacyOptionsRequired).not.toHaveBeenCalled();
     expect(renderer.root.findAllByProps({ testID: "privacy-options" })).toHaveLength(0);
+  });
+
+  it.each([["3"], ["10"], ["11"]])(
+    "thrown billing error code %s on buy shows the error message and re-enables buttons",
+    async (code) => {
+      mockPurchases.purchaseStoreProduct.mockRejectedValue({ code });
+      const renderer = await renderSettingsScreen();
+      await act(async () => {
+        await renderer.root.findByProps({ testID: "premium-buy" }).props.onPress();
+      });
+      expect(
+        String(renderer.root.findByProps({ testID: "premium-message" }).props.children)
+      ).toContain("Purchase failed");
+      expect(renderer.root.findByProps({ testID: "premium-buy" }).props.disabled).toBe(false);
+      expect(renderer.root.findByProps({ testID: "premium-restore" }).props.disabled).toBe(false);
+    }
+  );
+
+  it.each([["3"], ["10"], ["11"]])(
+    "thrown billing error code %s on restore shows the error message and re-enables buttons",
+    async (code) => {
+      mockPurchases.restorePurchases.mockRejectedValue({ code });
+      const renderer = await renderSettingsScreen();
+      await act(async () => {
+        await renderer.root.findByProps({ testID: "premium-restore" }).props.onPress();
+      });
+      expect(
+        String(renderer.root.findByProps({ testID: "premium-message" }).props.children)
+      ).toContain("Could not restore");
+      expect(renderer.root.findByProps({ testID: "premium-buy" }).props.disabled).toBe(false);
+      expect(renderer.root.findByProps({ testID: "premium-restore" }).props.disabled).toBe(false);
+    }
+  );
+
+  it("with the product failing to load (billing unavailable) tapping buy explains why instead of doing nothing", async () => {
+    mockPurchases.getProducts.mockRejectedValue({ code: "3" });
+    const renderer = await renderSettingsScreen();
+    const buy = renderer.root.findByProps({ testID: "premium-buy" });
+    expect(buy.props.disabled).toBe(false);
+    await act(async () => {
+      await buy.props.onPress();
+    });
+    expect(
+      String(renderer.root.findByProps({ testID: "premium-message" }).props.children)
+    ).toContain("unavailable");
   });
 
   it("failed purchase shows an error message", async () => {

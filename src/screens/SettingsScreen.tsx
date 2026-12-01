@@ -28,8 +28,7 @@ const SettingsScreen = () => {
 
   const { language, setLanguage } = useAppLanguage();
   const { theme, toggleTheme } = useTheme();
-  const { isPremium, price, canPurchase, purchase, restore, setDevOverride } =
-    usePremium();
+  const { isPremium, price, purchase, restore, setDevOverride } = usePremium();
   const { clearFavorites } = useFavorites();
   const { resetCompare } = useCompare();
   const { settings, setPreferredUnitSystem } = useSettings();
@@ -64,8 +63,14 @@ const SettingsScreen = () => {
   const handleBuy = async () => {
     setBillingBusy(true);
     setBillingMessage(null);
-    const outcome = await purchase();
-    setBillingBusy(false);
+    let outcome: Awaited<ReturnType<typeof purchase>>;
+    try {
+      outcome = await purchase();
+    } catch {
+      outcome = { status: "error" };
+    } finally {
+      setBillingBusy(false);
+    }
     switch (outcome.status) {
       case "pending":
         setBillingMessage(
@@ -96,8 +101,14 @@ const SettingsScreen = () => {
   const handleRestore = async () => {
     setBillingBusy(true);
     setBillingMessage(null);
-    const outcome = await restore();
-    setBillingBusy(false);
+    let outcome: Awaited<ReturnType<typeof restore>>;
+    try {
+      outcome = await restore();
+    } catch {
+      outcome = { status: "error" };
+    } finally {
+      setBillingBusy(false);
+    }
     if (outcome.status === "free") {
       setBillingMessage(
         t("premiumRestoreNone", "No previous purchase found.")
@@ -168,7 +179,7 @@ const SettingsScreen = () => {
               accessibilityRole="button"
               accessibilityLabel={t("premiumBuy", "Remove ads")}
               style={styles.unitButton}
-              disabled={billingBusy || !canPurchase || price === null}
+              disabled={billingBusy}
               onPress={handleBuy}
             >
               <Text style={styles.unitButtonText}>
@@ -182,7 +193,7 @@ const SettingsScreen = () => {
             testID="premium-restore"
             accessibilityRole="button"
             style={styles.settingRow}
-            disabled={billingBusy || !canPurchase}
+            disabled={billingBusy}
             onPress={handleRestore}
           >
             <Text style={styles.settingLabel}>
