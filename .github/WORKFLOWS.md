@@ -5,8 +5,8 @@
 | PR Validation | `pr-validate.yml` | PR to `main` | `validate` (version check vs base, `npm ci`, `tsc`, eslint ratchet, unit tests), `gitleaks` (full history) |
 | PR Title | `pr-title.yml` | PR opened/edited/synchronize/reopened | commitlint of the PR title (own workflow so a title edit reruns only this) |
 | Android Build Check | `android-build-check.yml` | PR touching `android/**`, `package*.json`, `app.json`, `app.config.js`, build actions | release `bundleRelease` with a throwaway keystore, no secrets; exercises R8. Path-filtered: **do not make it a required check** |
-| Upload to Play Store | `upload-to-play-store.yml` | manual | guard, build once, verify signature, artifacts, (real run) upload + `build-<versionCode>` tag + production GitHub Release |
-| Dependabot | `.github/dependabot.yml` | weekly | grouped minor/patch for actions and npm; Expo/React Native stack, AdMob SDK, `react-native-web`, jest/typescript majors are ignored |
+| Upload to Play Store | `upload-to-play-store.yml` | manual | guard, build once, verify signature and 16 KB alignment, artifacts, (real run) upload + `build-<versionCode>` tag + production GitHub Release |
+| Dependabot | `.github/dependabot.yml` | weekly | actions: one group, all updates; npm: minor/patch grouped, majors separate. Ignored: Expo SDK / React Native stack, AdMob SDK, `react-native-web`, jest majors, typescript minor/major |
 
 Composite actions (`.github/actions`): `setup-android` (JDK 17 + SDK), `build-aab` (requires every signing/AdMob/API-key input, builds the AAB, removes the keystore), `verify-aab-signature` (SHA1 check), `install-gitleaks` (pinned version + sha256).
 
@@ -23,7 +23,7 @@ Fails when version sources disagree, when a real run is not from `refs/heads/mai
 
 ## Repository settings (owner, outside the code)
 
-- Protect `main`: required checks `validate`, `pr-title`, `gitleaks` (not `android-build`), strict up-to-date, linear history, no force-push. The existing ruleset `base` is currently **disabled**.
+- Protect `main`: required checks `validate`, `pr-title`, `gitleaks` (not `android-build`), strict up-to-date, linear history, no force-push. The existing ruleset `base` was disabled when this was written; check `gh api repos/<owner>/<repo>/rulesets`.
 - Ruleset blocking deletion and updates of tags `build-*`.
 - Environment `play-release` limited to `main` holding `PLAY_STORE_SERVICE_ACCOUNT_JSON`, then add `environment: play-release` to the upload job.
 - CODEOWNERS (or review required) on `.github/**`, `.gitleaksignore`, `commitlint.config.mjs`, and the `lint` script in `package.json`: a PR can otherwise weaken its own gates.
