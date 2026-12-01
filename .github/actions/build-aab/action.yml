@@ -1,0 +1,82 @@
+name: Build Android App Bundle
+description: Build the signed release AAB with Gradle bundleRelease. Fails if any signing input is missing.
+
+inputs:
+  keystore-base64:
+    description: Base64-encoded upload keystore
+    required: true
+  keystore-password:
+    description: Keystore password
+    required: true
+  key-alias:
+    description: Key alias
+    required: true
+  key-password:
+    description: Key password
+    required: true
+  admob-app-id:
+    description: AdMob Android app ID (EXPO_PUBLIC_ADMOB_ANDROID_APP_ID)
+    required: true
+  car-images-api-key:
+    description: Car images API key (EXPO_PUBLIC_CAR_IMAGES_API_KEY)
+    required: true
+
+runs:
+  using: composite
+  steps:
+    # Signing is all-or-nothing, and a blank AdMob ID would ship Google's test ID: stop instead.
+    - name: Require every signing, AdMob and API-key input
+      shell: bash
+      env:
+        KEYSTORE_BASE64: ${{ inputs.keystore-base64 }}
+        KEYSTORE_PASSWORD: ${{ inputs.keystore-password }}
+        KEY_ALIAS: ${{ inputs.key-alias }}
+        KEY_PASSWORD: ${{ inputs.key-password }}
+        ADMOB_APP_ID: ${{ inputs.admob-app-id }}
+        CAR_IMAGES_API_KEY: ${{ inputs.car-images-api-key }}
+      run: |
+        for v in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD ADMOB_APP_ID CAR_IMAGES_API_KEY; do
+          if [ -z "${!v}" ]; then
+            echo "::error::Input $v is empty; refusing to build"
+            exit 1
+          fi
+        done
+
+    - name: Decode keystore
+      id: keystore
+      shell: bash
+      env:
+        KEYSTORE_BASE64: ${{ inputs.keystore-base64 }}
+      run: |
+        KEYSTORE_PATH="$RUNNER_TEMP/upload.keystore"
+        echo "$KEYSTORE_BASE64" | base64 -d > "$KEYSTORE_PATH"
+        echo "path=$KEYSTORE_PATH" >> "$GITHUB_OUTPUT"
+
+    - name: Build release bundle (AAB)
+      shell: bash
+      working-directory: ./android
+      env:
+        CAREXPLORER_UPLOAD_STORE_FILE: ${{ steps.keystore.outputs.path }}
+        CAREXPLORER_UPLOAD_STORE_PASSWORD: ${{ inputs.keystore-password }}
+        CAREXPLORER_UPLOAD_KEY_ALIAS: ${{ inputs.key-alias }}
+        CAREXPLORER_UPLOAD_KEY_PASSWORD: ${{ inputs.key-password }}
+        EXPO_PUBLIC_ADMOB_ANDROID_APP_ID: ${{ inputs.admob-app-id }}
+        EXPO_PUBLIC_CAR_IMAGES_API_KEY: ${{ inputs.car-images-api-key }}
+      run: |
+        chmod +x gradlew
+        ./gradlew clean bundleRelease --no-daemon
+
+    - name: Verify AAB output
+      shell: bash
+      run: |
+        AAB="android/app/build/outputs/bundle/release/app-release.aab"
+        if [ ! -f "$AAB" ]; then
+          echo "::error::AAB not found at $AAB"
+          exit 1
+        fi
+        ls -lh "$AAB"
+
+    - name: Remove keystore
+      if: always()
+      shell: bash
+      run: rm -f "$RUNNER_TEMP/upload.keystore"

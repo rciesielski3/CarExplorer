@@ -236,33 +236,16 @@ Output: `android/app/build/outputs/apk/release/app-release.apk`
 
 ## 🔄 GitHub Actions Workflows
 
-The project uses two automated workflows for building and releasing to Google Play Store. For comprehensive release procedures and troubleshooting, see [Release Runbook](docs/release-runbook.md).
-
-### Workflow 1: Build Release Bundle
-
-**Triggers:**
-- **Automatic:** Push a Git tag matching `v*.*.*.` (e.g., `git tag v2.0.8 && git push origin v2.0.8`)
-- **Manual:** Go to **Actions → Build Release Bundle → Run workflow**
-
-**Manual dispatch options:**
-- `version_tag` — Tag name for artifact (optional; uses timestamp if blank)
-- `build_type` — Choose: `bundle`, `apk`, or `both`
-
-**Output:** Signed AAB/APK stored as GitHub Actions artifact (30-day retention)
-
-### Workflow 2: Upload to Play Store
-
-**Trigger:** Manual dispatch only — **Actions → Upload to Play Store → Run workflow**
+A single workflow, **Actions → Upload to Play Store → Run workflow**, builds the signed AAB once, verifies its signing certificate, stores it as an artifact (14 days) and, only on a real run, uploads it to Play.
 
 **Inputs:**
-- `version_tag` — Tag to upload (e.g., `v2.0.8`)
-- `track` — Play Store track: `internal`, `alpha`, `beta`, or `production`
-- `status` — `draft` (reviewable) or `completed` (goes live)
-- `create_github_release` — Create GitHub Release (automatic for production)
+- `track` — `internal`, `alpha`, `beta` or `production`
+- `status` — `draft` (default, reviewable in Play Console) or `completed`
+- `dry_run` — **default `true`**: build and verify only, nothing is uploaded, tagged or released
+- `release_notes` — body of the GitHub Release (production track only)
 
-**Smart features:**
-- Reuses pre-built artifact if available (fast)
-- Automatically builds from source if artifact expired (safe fallback)
-- Creates GitHub Release on production track
+**Guards (`scripts/version/deploy-guard.js`):** a real run (`dry_run=false`) must be dispatched from `main`, version sources must agree, and the `versionCode` must be greater than the highest `build-<versionCode>` tag. Every successful upload is tagged `build-<versionCode>`.
+
+Release steps: `npm run bump -- patch|minor|major` → PR → merge → run the workflow with `dry_run=true` → run again with `dry_run=false`.
 
 For detailed setup and troubleshooting, see [`.github/RELEASE_WORKFLOW_SETUP.md`](.github/RELEASE_WORKFLOW_SETUP.md)
