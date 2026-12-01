@@ -7,15 +7,16 @@ import SettingsScreen from "../SettingsScreen";
 import { PremiumProvider, usePremium } from "../../context/PremiumContext";
 import { ThemeProvider } from "../../context/ThemeContext";
 import { LanguageProvider } from "../../context/LanguageContext";
-import { FavoritesProvider, useFavorites } from "../../context/FavoritesContext";
+import {
+  FavoritesProvider,
+  useFavorites,
+} from "../../context/FavoritesContext";
 import { CompareProvider, useCompare } from "../../context/CompareContext";
 import { SettingsProvider } from "../../context/SettingsContext";
 import { FAVORITES_STORAGE_KEY } from "../../services/favoritesStorage";
 
-jest.mock(
-  "@react-native-async-storage/async-storage",
-  () =>
-    require("@react-native-async-storage/async-storage/jest/async-storage-mock")
+jest.mock("@react-native-async-storage/async-storage", () =>
+  require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );
 
 jest.mock("react-i18next", () => ({
@@ -50,10 +51,7 @@ jest.mock("../../components", () => ({
     const { View, TouchableOpacity, Text } = require("react-native");
     return visible ? (
       <View testID="confirm-modal">
-        <TouchableOpacity
-          testID="confirm-modal-confirm"
-          onPress={onConfirm}
-        >
+        <TouchableOpacity testID="confirm-modal-confirm" onPress={onConfirm}>
           <Text>Confirm</Text>
         </TouchableOpacity>
         <TouchableOpacity testID="confirm-modal-cancel" onPress={onCancel}>
@@ -100,16 +98,16 @@ const renderSettingsScreen = async () => {
       <ThemeProvider>
         <LanguageProvider>
           <SettingsProvider>
-          <PremiumProvider>
-            <FavoritesProvider>
-              <CompareProvider>
-                <SettingsScreen />
-              </CompareProvider>
-            </FavoritesProvider>
-          </PremiumProvider>
+            <PremiumProvider>
+              <FavoritesProvider>
+                <CompareProvider>
+                  <SettingsScreen />
+                </CompareProvider>
+              </FavoritesProvider>
+            </PremiumProvider>
           </SettingsProvider>
         </LanguageProvider>
-      </ThemeProvider>
+      </ThemeProvider>,
     );
   });
 
@@ -145,24 +143,22 @@ describe("SettingsScreen", () => {
       renderer = TestRenderer.create(
         <ThemeProvider>
           <LanguageProvider>
-          <SettingsProvider>
-            <PremiumProvider>
-              <FavoritesProvider>
-                <CompareProvider>
-                  <Probe />
-                </CompareProvider>
-              </FavoritesProvider>
-            </PremiumProvider>
+            <SettingsProvider>
+              <PremiumProvider>
+                <FavoritesProvider>
+                  <CompareProvider>
+                    <Probe />
+                  </CompareProvider>
+                </FavoritesProvider>
+              </PremiumProvider>
             </SettingsProvider>
-        </LanguageProvider>
-        </ThemeProvider>
+          </LanguageProvider>
+        </ThemeProvider>,
       );
     });
 
     const switches = renderer.root.findAllByType(Switch);
-    const premiumSwitch = switches.find(
-      (sw) => sw.props.accessible === true
-    );
+    const premiumSwitch = switches.find((sw) => sw.props.accessible === true);
 
     expect(premiumSwitch?.props.value).toBe(false);
 
@@ -172,7 +168,7 @@ describe("SettingsScreen", () => {
 
     const updatedSwitches = renderer.root.findAllByType(Switch);
     const updatedPremiumSwitch = updatedSwitches.find(
-      (sw) => sw.props.accessible === true
+      (sw) => sw.props.accessible === true,
     );
 
     expect(updatedPremiumSwitch?.props.value).toBe(true);
@@ -193,24 +189,22 @@ describe("SettingsScreen", () => {
       renderer = TestRenderer.create(
         <ThemeProvider>
           <LanguageProvider>
-          <SettingsProvider>
-            <PremiumProvider>
-              <FavoritesProvider>
-                <CompareProvider>
-                  <Probe />
-                </CompareProvider>
-              </FavoritesProvider>
-            </PremiumProvider>
+            <SettingsProvider>
+              <PremiumProvider>
+                <FavoritesProvider>
+                  <CompareProvider>
+                    <Probe />
+                  </CompareProvider>
+                </FavoritesProvider>
+              </PremiumProvider>
             </SettingsProvider>
-        </LanguageProvider>
-        </ThemeProvider>
+          </LanguageProvider>
+        </ThemeProvider>,
       );
     });
 
     const switches = renderer.root.findAllByType(Switch);
-    const premiumSwitch = switches.find(
-      (sw) => sw.props.accessible === true
-    );
+    const premiumSwitch = switches.find((sw) => sw.props.accessible === true);
 
     expect(premiumSwitch).toBeDefined();
 
@@ -255,7 +249,7 @@ describe("SettingsScreen", () => {
     // Set up some favorites first
     await AsyncStorage.setItem(
       FAVORITES_STORAGE_KEY,
-      JSON.stringify([{ make: "BMW", model: "M3" }])
+      JSON.stringify([{ make: "BMW", model: "M3" }]),
     );
 
     const Probe = () => {
@@ -269,17 +263,17 @@ describe("SettingsScreen", () => {
       renderer = TestRenderer.create(
         <ThemeProvider>
           <LanguageProvider>
-          <SettingsProvider>
-            <PremiumProvider>
-              <FavoritesProvider>
-                <CompareProvider>
-                  <Probe />
-                </CompareProvider>
-              </FavoritesProvider>
-            </PremiumProvider>
+            <SettingsProvider>
+              <PremiumProvider>
+                <FavoritesProvider>
+                  <CompareProvider>
+                    <Probe />
+                  </CompareProvider>
+                </FavoritesProvider>
+              </PremiumProvider>
             </SettingsProvider>
-        </LanguageProvider>
-        </ThemeProvider>
+          </LanguageProvider>
+        </ThemeProvider>,
       );
     });
 
@@ -307,11 +301,12 @@ describe("SettingsScreen", () => {
     });
 
     // Check that success message appears
-    const successTexts = renderer.root.findAllByType(Text).filter(
-      (text) =>
-        text.props.children &&
-        text.props.children.includes("cleared")
-    );
+    const successTexts = renderer.root
+      .findAllByType(Text)
+      .filter(
+        (text) =>
+          text.props.children && text.props.children.includes("cleared"),
+      );
 
     expect(successTexts.length).toBeGreaterThan(0);
 
@@ -341,17 +336,17 @@ describe("SettingsScreen", () => {
       renderer = TestRenderer.create(
         <ThemeProvider>
           <LanguageProvider>
-          <SettingsProvider>
-            <PremiumProvider>
-              <FavoritesProvider>
-                <CompareProvider>
-                  <Probe />
-                </CompareProvider>
-              </FavoritesProvider>
-            </PremiumProvider>
+            <SettingsProvider>
+              <PremiumProvider>
+                <FavoritesProvider>
+                  <CompareProvider>
+                    <Probe />
+                  </CompareProvider>
+                </FavoritesProvider>
+              </PremiumProvider>
             </SettingsProvider>
-        </LanguageProvider>
-        </ThemeProvider>
+          </LanguageProvider>
+        </ThemeProvider>,
       );
     });
 
@@ -383,8 +378,7 @@ describe("SettingsScreen", () => {
       .findAllByType(Text)
       .filter(
         (text) =>
-          text.props.children &&
-          text.props.children.includes("cleared")
+          text.props.children && text.props.children.includes("cleared"),
       );
     expect(successTexts.length).toBeGreaterThan(0);
 
@@ -398,8 +392,7 @@ describe("SettingsScreen", () => {
       .findAllByType(Text)
       .filter(
         (text) =>
-          text.props.children &&
-          text.props.children.includes("cleared")
+          text.props.children && text.props.children.includes("cleared"),
       );
     expect(successTexts.length).toBe(0);
 
@@ -408,6 +401,10 @@ describe("SettingsScreen", () => {
 
   it("cancels the success-message timer on unmount", async () => {
     jest.useFakeTimers();
+    // Track the 3 s success timer by id: React 19 schedules its own short-lived
+    // timers, so a global timer count is not a reliable signal.
+    const setTimeoutSpy = jest.spyOn(global, "setTimeout");
+    const clearTimeoutSpy = jest.spyOn(global, "clearTimeout");
 
     try {
       const renderer = await renderSettingsScreen();
@@ -419,13 +416,20 @@ describe("SettingsScreen", () => {
         clearFavoritesButton.props.onPress();
       });
 
-      const timersBeforeConfirm = jest.getTimerCount();
-
       await act(async () => {
         renderer.root
           .findByProps({ testID: "confirm-modal-confirm" })
           .props.onPress();
       });
+
+      const successTimerIds = setTimeoutSpy.mock.calls
+        .map((call, i) => ({
+          delay: call[1],
+          id: setTimeoutSpy.mock.results[i].value,
+        }))
+        .filter(({ delay }) => delay === 3000)
+        .map(({ id }) => id);
+      expect(successTimerIds).toHaveLength(1);
 
       act(() => {
         renderer.unmount();
@@ -433,8 +437,10 @@ describe("SettingsScreen", () => {
 
       // A timer surviving unmount fires into a torn-down Jest environment
       // and crashes whichever test file the worker is running next.
-      expect(jest.getTimerCount()).toBe(timersBeforeConfirm);
+      expect(clearTimeoutSpy).toHaveBeenCalledWith(successTimerIds[0]);
     } finally {
+      setTimeoutSpy.mockRestore();
+      clearTimeoutSpy.mockRestore();
       jest.useRealTimers();
     }
   });
