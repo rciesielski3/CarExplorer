@@ -51,6 +51,18 @@ describe("theme surface tokens", () => {
     expect(lum(c.surfaceMuted)).toBeGreaterThan(lum(c.background));
   });
 
+  it("dark cards stand out clearly, not just technically", () => {
+    const c = Colors.dark;
+    [c.background, ...c.gradient].forEach((bg) => {
+      expect(ratio(c.card, bg)).toBeGreaterThanOrEqual(1.35);
+    });
+  });
+
+  it("dark inactive tab icons stay visible on the tab bar", () => {
+    const c = Colors.dark;
+    expect(ratio(c.tabIconDefault, c.card)).toBeGreaterThanOrEqual(3);
+  });
+
   it.each(["light", "dark"] as const)(
     "%s text and icon meet WCAG AA on card and background",
     (theme) => {

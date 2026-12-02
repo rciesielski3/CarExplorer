@@ -68,7 +68,7 @@ const TabNavigator = () => {
           height: 70,
           borderRadius: 26,
           backgroundColor:
-            theme === "dark" ? "rgba(10,10,11,0.96)" : "rgba(242,239,233,0.97)",
+            theme === "dark" ? Colors.dark.card : "rgba(242,239,233,0.97)",
           borderTopColor: Colors[theme].border,
           borderTopWidth: 0,
           borderWidth: 1,
