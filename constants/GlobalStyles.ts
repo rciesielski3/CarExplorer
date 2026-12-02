@@ -486,8 +486,7 @@ export const createGlobalStyles = (theme: "light" | "dark") =>
       right: 10,
       width: 42,
       height: 42,
-      backgroundColor:
-        theme === "dark" ? "rgba(10,10,11,0.88)" : "rgba(255,255,255,0.9)",
+      backgroundColor: Colors[theme].card,
       borderRadius: 21,
       borderWidth: 1,
       borderColor: Colors[theme].border,
@@ -503,8 +502,7 @@ export const createGlobalStyles = (theme: "light" | "dark") =>
       borderRadius: 21,
       borderWidth: 1,
       borderColor: Colors[theme].border,
-      backgroundColor:
-        theme === "dark" ? "rgba(10,10,11,0.88)" : "rgba(255,255,255,0.9)",
+      backgroundColor: Colors[theme].card,
       alignItems: "center",
       justifyContent: "center",
     },
@@ -521,8 +519,7 @@ export const createGlobalStyles = (theme: "light" | "dark") =>
       borderRadius: 18,
       borderWidth: 1,
       borderColor: Colors[theme].border,
-      backgroundColor:
-        theme === "dark" ? "rgba(17,17,20,0.98)" : "rgba(255,255,255,0.98)",
+      backgroundColor: Colors[theme].card,
       shadowColor: Colors[theme].shadow,
       shadowOpacity: 0.24,
       shadowOffset: { width: 0, height: 10 },
@@ -928,8 +925,7 @@ export const createHomeScreenStyles = (theme: "light" | "dark") =>
       elevation: 2,
     },
     hero: {
-      backgroundColor:
-        theme === "dark" ? "rgba(17,17,20,0.94)" : "rgba(255,255,255,0.82)",
+      backgroundColor: Colors[theme].card,
       borderRadius: 20,
       borderWidth: 1,
       borderColor: Colors[theme].border,
@@ -1003,8 +999,7 @@ export const createHomeScreenStyles = (theme: "light" | "dark") =>
       marginBottom: 14,
     },
     quickAction: {
-      backgroundColor:
-        theme === "dark" ? "rgba(17,17,20,0.96)" : "rgba(255,255,255,0.84)",
+      backgroundColor: Colors[theme].card,
       borderRadius: 16,
       borderWidth: 1,
       borderColor: Colors[theme].border,
@@ -1043,8 +1038,7 @@ export const createHomeScreenStyles = (theme: "light" | "dark") =>
       marginTop: 5,
     },
     aiCard: {
-      backgroundColor:
-        theme === "dark" ? "rgba(17,17,20,0.96)" : "rgba(255,255,255,0.86)",
+      backgroundColor: Colors[theme].card,
       borderRadius: 20,
       borderWidth: 1,
       borderColor: Colors[theme].border,
