@@ -109,8 +109,8 @@ android {
         applicationId 'com.adateo.carexplorer'
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 81
-        versionName "2.3.1"
+        versionCode 82
+        versionName "2.3.2"
         manifestPlaceholders = [
             googleMobileAdsAppId: androidAdmobAppId
         ]
