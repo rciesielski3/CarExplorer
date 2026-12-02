@@ -156,6 +156,7 @@
   "premiumRestoreNone": "No previous purchase found.",
   "premiumRestoreError": "Could not restore purchases. Check your connection.",
   "privacyOptions": "Privacy options",
+  "privacyPolicy": "Privacy policy",
   "premium": "Remove ads",
   "premiumUnconfirmed": "Purchase could not be confirmed. Tap Restore purchases."
 }

@@ -1,5 +1,5 @@
 import React from "react";
-import { Switch, TouchableOpacity, Text } from "react-native";
+import { Switch, TouchableOpacity, Text, Linking } from "react-native";
 import TestRenderer, { act } from "react-test-renderer";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -141,6 +141,23 @@ const renderSettingsScreen = async () => {
 };
 
 describe("SettingsScreen", () => {
+  it("always links to the privacy policy, also with ads off", async () => {
+    const openURL = jest.spyOn(Linking, "openURL").mockResolvedValue(true);
+    mockConfig.adsEnabled = false;
+    try {
+      const renderer = await renderSettingsScreen();
+      await act(async () => {
+        renderer.root.findByProps({ testID: "privacy-policy" }).props.onPress();
+      });
+      expect(openURL).toHaveBeenCalledWith(
+        "https://rciesielski.dev/privacy-policy/",
+      );
+    } finally {
+      mockConfig.adsEnabled = true;
+      openURL.mockRestore();
+    }
+  });
+
   beforeEach(async () => {
     await AsyncStorage.clear();
     jest.clearAllMocks();
