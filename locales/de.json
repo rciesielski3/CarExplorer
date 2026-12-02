@@ -155,6 +155,7 @@
   "premiumRestoreNone": "Kein früherer Kauf gefunden.",
   "premiumRestoreError": "Käufe konnten nicht wiederhergestellt werden. Prüfe deine Verbindung.",
   "privacyOptions": "Datenschutzoptionen",
+  "privacyPolicy": "Datenschutzerklärung",
   "premium": "Werbung entfernen",
   "premiumUnconfirmed": "Der Kauf konnte nicht bestätigt werden. Tippe auf „Käufe wiederherstellen“."
 }

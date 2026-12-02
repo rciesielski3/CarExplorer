@@ -66,5 +66,6 @@ export const APP_CONFIG = {
   VERSION: Constants.expoConfig?.version || "1.0.0",
   DEVELOPER: "Rafał Ciesielski",
   PORTFOLIO_URL: "https://rciesielski3.github.io/portfolio/#/contact",
+  PRIVACY_POLICY_URL: "https://rciesielski.dev/privacy-policy/",
   COPYRIGHT: `© ${new Date().getFullYear()} Adateo. All rights reserved.`,
 };

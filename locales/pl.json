@@ -156,6 +156,7 @@
   "premiumRestoreNone": "Nie znaleziono wcześniejszego zakupu.",
   "premiumRestoreError": "Nie udało się przywrócić zakupów. Sprawdź połączenie.",
   "privacyOptions": "Opcje prywatności",
+  "privacyPolicy": "Polityka prywatności",
   "premium": "Usuń reklamy",
   "premiumUnconfirmed": "Nie udało się potwierdzić zakupu. Dotknij „Przywróć zakupy”."
 }

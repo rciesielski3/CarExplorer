@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, Switch, TouchableOpacity } from "react-native";
+import { View, Text, Switch, TouchableOpacity, Linking } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -18,6 +18,7 @@ import { useFavorites } from "../context/FavoritesContext";
 import { useCompare } from "../context/CompareContext";
 import { Colors } from "@/constants/Colors";
 import { monetizationConfig } from "../config/monetizationConfig";
+import { APP_CONFIG } from "../config/apiConfig";
 import {
   isPrivacyOptionsRequired,
   showPrivacyOptions,
@@ -235,6 +236,19 @@ const SettingsScreen = () => {
             />
           </TouchableOpacity>
         )}
+        <TouchableOpacity
+          testID="privacy-policy"
+          accessibilityRole="link"
+          style={styles.settingRow}
+          onPress={() => {
+            Linking.openURL(APP_CONFIG.PRIVACY_POLICY_URL).catch(() => {});
+          }}
+        >
+          <Text style={styles.settingLabel}>
+            {t("privacyPolicy", "Privacy policy")}
+          </Text>
+          <Ionicons name="open-outline" size={18} color={Colors[theme].icon} />
+        </TouchableOpacity>
         <View style={styles.settingRow}>
           <Text style={styles.settingLabel}>
             {t('unitSystem', 'Unit System')}

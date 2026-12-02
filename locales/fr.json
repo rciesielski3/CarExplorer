@@ -155,6 +155,7 @@
   "premiumRestoreNone": "Aucun achat précédent trouvé.",
   "premiumRestoreError": "Impossible de restaurer les achats. Vérifiez votre connexion.",
   "privacyOptions": "Options de confidentialité",
+  "privacyPolicy": "Politique de confidentialité",
   "premium": "Supprimer les publicités",
   "premiumUnconfirmed": "L'achat n'a pas pu être confirmé. Touchez « Restaurer les achats »."
 }
