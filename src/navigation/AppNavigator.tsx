@@ -12,6 +12,8 @@ import { useTheme } from "../context/ThemeContext";
 import { MainTabParamList, RootStackParamList } from "../navigation/types";
 import { LAZY_ROUTES } from "./lazyRoutes";
 import LoadingIndicator from "../components/LoadingIndicator";
+import { AdBannerInsetProvider, useAdBannerHeight } from "../components/AdBannerInset";
+import { getTabBarBottom } from "./tabBarLayout";
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
 const Stack = createNativeStackNavigator<RootStackParamList>();
@@ -52,6 +54,7 @@ const TabNavigator = () => {
   const { theme } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const adBannerHeight = useAdBannerHeight();
 
   return (
     <Tab.Navigator
@@ -61,11 +64,11 @@ const TabNavigator = () => {
           position: "absolute",
           left: 18,
           right: 18,
-          bottom: Math.max(insets.bottom + 12, 18),
+          bottom: getTabBarBottom(insets.bottom, adBannerHeight),
           height: 70,
           borderRadius: 26,
           backgroundColor:
-            theme === "dark" ? "rgba(10,10,11,0.96)" : "rgba(242,239,233,0.97)",
+            theme === "dark" ? Colors.dark.card : "rgba(242,239,233,0.97)",
           borderTopColor: Colors[theme].border,
           borderTopWidth: 0,
           borderWidth: 1,
@@ -152,6 +155,7 @@ const AppNavigator = () => {
 
   return (
     <NavigationContainer>
+      <AdBannerInsetProvider>
       <Stack.Navigator
         screenOptions={{
           headerShown: false,
@@ -196,6 +200,7 @@ const AppNavigator = () => {
           options={{ headerShown: true, title: "Article" }}
         />
       </Stack.Navigator>
+      </AdBannerInsetProvider>
     </NavigationContainer>
   );
 };

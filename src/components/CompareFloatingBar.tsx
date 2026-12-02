@@ -10,7 +10,9 @@ import { createGlobalStyles } from "@/constants/GlobalStyles";
 
 import { useCompare } from "../context/CompareContext";
 import { useTheme } from "../context/ThemeContext";
+import { getTabBarTop } from "../navigation/tabBarLayout";
 import { RootStackParamList } from "../navigation/types";
+import { useAdBannerHeight } from "./AdBannerInset";
 
 const CompareFloatingBar = () => {
   const { t } = useTranslation();
@@ -20,6 +22,7 @@ const CompareFloatingBar = () => {
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const { compareList } = useCompare();
+  const adBannerHeight = useAdBannerHeight();
 
   if (compareList.length < 2) {
     return null;
@@ -29,7 +32,7 @@ const CompareFloatingBar = () => {
     <View
       style={[
         styles.compareFloatingBar,
-        { bottom: Math.max(insets.bottom, 12) + 82 },
+        { bottom: getTabBarTop(insets.bottom, adBannerHeight) },
       ]}
     >
       <Text style={styles.compareFloatingText}>

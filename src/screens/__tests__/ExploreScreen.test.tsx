@@ -1,4 +1,5 @@
 import React from "react";
+import { FlatList } from "react-native";
 import {
   render as rtlRender,
   renderHook,
@@ -184,5 +185,31 @@ describe("ExploreScreen Pagination Integration", () => {
     await waitFor(() => {
       expect(screen.queryByRole("button", { name: /load.*more/i })).not.toBeOnTheScreen();
     });
+  });
+});
+
+describe("ExploreScreen list layout", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockFetchModelsForMake.mockResolvedValue(mockModels);
+  });
+
+  it("keeps a multi-column brand grid and shows models in one column", async () => {
+    render(<ExploreScreen />);
+
+    await waitFor(() => {
+      expect(screen.getByText(POPULAR_CAR_MAKES[0])).toBeOnTheScreen();
+    });
+    const brandList = screen.UNSAFE_getByType(FlatList);
+    expect(brandList.props.numColumns).toBeGreaterThanOrEqual(2);
+
+    fireEvent.press(screen.getByText(POPULAR_CAR_MAKES[0]));
+
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: /load.*more/i })).toBeOnTheScreen();
+    });
+    const modelList = screen.UNSAFE_getByType(FlatList);
+    expect(modelList.props.numColumns).toBe(1);
+    expect(modelList.props.columnWrapperStyle).toBeUndefined();
   });
 });

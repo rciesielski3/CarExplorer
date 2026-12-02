@@ -44,6 +44,7 @@ interface CarModel {
 }
 
 const screenWidth = Dimensions.get("window").width;
+const STICKY_BUTTON_HEIGHT = 64;
 const numColumns = screenWidth < 400 ? 2 : 3;
 
 const ExploreScreen = () => {
@@ -66,6 +67,9 @@ const ExploreScreen = () => {
   const bottomNavOffset = Math.max(insets.bottom + 12, 18) + 78;
   const stickyFooterBottom =
     compareList.length >= 2 ? bottomNavOffset + 82 : bottomNavOffset;
+
+  // Clear the floating tab bar, optional compare bar and the "back to makes" button.
+  const modelsListBottomPadding = stickyFooterBottom + STICKY_BUTTON_HEIGHT + 16;
 
   const MODEL_YEARS = Array.from({ length: 30 }, (_, i) => `${2025 - i}`);
   const VEHICLE_TYPES = [
@@ -271,18 +275,14 @@ const ExploreScreen = () => {
             ) : (
               <FlatList
                 data={displayedModels}
-                numColumns={numColumns}
+                numColumns={1}
                 keyExtractor={(item) => item.id.toString()}
                 style={styles.flexFill}
                 contentContainerStyle={[
                   styles.listContent,
                   styles.listContentWithStickyAction,
+                  { paddingBottom: modelsListBottomPadding },
                 ]}
-                columnWrapperStyle={{
-                  flex: 1,
-                  justifyContent: 'space-between',
-                  paddingHorizontal: 8,
-                }}
                 maxToRenderPerBatch={12}
                 updateCellsBatchingPeriod={50}
                 scrollEventThrottle={16}
