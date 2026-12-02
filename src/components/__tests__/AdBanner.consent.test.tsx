@@ -1,6 +1,6 @@
 import React from "react";
 import TestRenderer, { act } from "react-test-renderer";
-import { Platform } from "react-native";
+import { Platform, StyleSheet } from "react-native";
 
 import AdBanner from "../AdBanner";
 
@@ -11,6 +11,10 @@ jest.mock("react-native-google-mobile-ads", () => ({
   }),
   BannerAdSize: { ANCHORED_ADAPTIVE_BANNER: "ANCHORED_ADAPTIVE_BANNER" },
   TestIds: { BANNER: "test-banner" },
+}));
+
+jest.mock("react-native-safe-area-context", () => ({
+  useSafeAreaInsets: () => ({ top: 0, bottom: 24, left: 0, right: 0 }),
 }));
 
 jest.mock("@/constants/GlobalStyles", () => ({
@@ -71,6 +75,14 @@ describe("AdBanner consent gating", () => {
     expect(
       renderer.root.findAllByProps({ testID: "banner-ad-mock" }).length,
     ).toBeGreaterThan(0);
+  });
+
+  it("pads the banner by the bottom safe-area inset so it clears the system nav bar", async () => {
+    const renderer = await renderBanner();
+    const wrapper = renderer.root.findByProps({ testID: "ad-banner-wrapper" });
+    const style = StyleSheet.flatten(wrapper.props.style);
+    expect(style.paddingBottom).toBe(24);
+    expect(style.backgroundColor).toBe("#F2EFE9");
   });
 
   it("renders nothing until adsReady", async () => {
