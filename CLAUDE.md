@@ -49,9 +49,9 @@ Nothing goes to Google Play without the owner's explicit approval; test workflow
 ## Android release notes
 
 - R8 and resource shrinking are on (`android/gradle.properties`), `debugSymbolLevel FULL` in `android/app/build.gradle`. `npx expo prebuild --clean` would revert these: re-apply them.
-- Smoke-test an internal-track build on a device after any R8/dependency change (ads, Lottie, SVG, WebView, language switch, favorites persistence).
+- Smoke-test an internal-track build on a device after any R8/dependency change (ads and consent, remove-ads purchase and restore, Lottie, SVG, WebView, language switch, favorites persistence).
 - `scripts/patch-android-release-dependencies.js` runs on `postinstall`: do not reinstall with `--ignore-scripts` before building.
 
 ## Secrets
 
-Never in code. Local: `.env`, `.env.release.local` (ignored). CI: GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`, `PLAY_STORE_SERVICE_ACCOUNT_JSON`, `EXPO_PUBLIC_ADMOB_ANDROID_APP_ID`, `CAR_IMAGES_API_KEY`). Signing is all-or-nothing: a missing input fails the build.
+Never in code. Local: `.env`, `.env.release.local` (ignored). CI: GitHub Secrets (`ANDROID_KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, `KEY_PASSWORD`, `PLAY_STORE_SERVICE_ACCOUNT_JSON`, `EXPO_PUBLIC_ADMOB_ANDROID_APP_ID`, `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID`, `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY`, `CAR_IMAGES_API_KEY`). Signing is all-or-nothing: a missing input fails the build. The release builds with real ads: it also fails on test ad IDs, an empty banner ID or an empty RevenueCat key.
