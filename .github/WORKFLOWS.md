@@ -21,10 +21,14 @@ Composite actions (`.github/actions`): `setup-android` (JDK 17 + SDK), `build-aa
 
 Fails when version sources disagree, when a real run is not from `refs/heads/main`, when no `build-*` tag exists on a real run (checkout uses `fetch-depth: 0`, `fetch-tags: true`), or when `versionCode` is not greater than the highest `build-<N>` tag. A dry run only warns about an already uploaded versionCode.
 
-## Repository settings (owner, outside the code)
+## Repository settings (outside the code)
 
-- Protect `main`: required checks `validate`, `pr-title`, `gitleaks` (not `android-build`), strict up-to-date, linear history, no force-push. The existing ruleset `base` was disabled when this was written; check `gh api repos/<owner>/<repo>/rulesets`.
+`main` is protected: required checks `validate`, `pr-title`, `gitleaks` (not `android-build`), branch up to date before merge, linear history, no force-push or deletion, applies to admins too. A pull request is not itself required. Check with `gh api repos/<owner>/<repo>/branches/main/protection`.
+
+Still open (owner):
+
 - Ruleset blocking deletion and updates of tags `build-*`.
 - Environment `play-release` limited to `main` holding `PLAY_STORE_SERVICE_ACCOUNT_JSON`, then add `environment: play-release` to the upload job.
 - CODEOWNERS (or review required) on `.github/**`, `.gitleaksignore`, `commitlint.config.mjs`, and the `lint` script in `package.json`: a PR can otherwise weaken its own gates.
 - "Require approval for all outside collaborators" for workflow runs from forks.
+- The ruleset `base` is disabled. It requires code owner review and there is no CODEOWNERS file: do not enable it as is.
