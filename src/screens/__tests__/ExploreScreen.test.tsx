@@ -1,5 +1,5 @@
 import React from "react";
-import { FlatList } from "react-native";
+import { Dimensions, FlatList } from "react-native";
 import {
   render as rtlRender,
   renderHook,
@@ -211,5 +211,29 @@ describe("ExploreScreen list layout", () => {
     const modelList = screen.UNSAFE_getByType(FlatList);
     expect(modelList.props.numColumns).toBe(1);
     expect(modelList.props.columnWrapperStyle).toBeUndefined();
+  });
+});
+
+describe("ExploreScreen after rotation", () => {
+  const original = Dimensions.get("window");
+  const setWidth = (width: number) =>
+    act(() => {
+      const next = { ...original, width };
+      Dimensions.set({ window: next, screen: next });
+    });
+
+  afterEach(() => setWidth(original.width));
+
+  it("follows the window width with the make grid columns", async () => {
+    setWidth(360);
+    render(<ExploreScreen />);
+    await waitFor(() => {
+      expect(screen.getByText(POPULAR_CAR_MAKES[0])).toBeOnTheScreen();
+    });
+    expect(screen.UNSAFE_getByType(FlatList).props.numColumns).toBe(2);
+
+    setWidth(800);
+
+    expect(screen.UNSAFE_getByType(FlatList).props.numColumns).toBe(3);
   });
 });

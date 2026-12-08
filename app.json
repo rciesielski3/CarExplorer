@@ -3,7 +3,7 @@
     "name": "CarExplorer",
     "slug": "car-explorer",
     "version": "2.3.2",
-    "orientation": "portrait",
+    "orientation": "default",
     "newArchEnabled": false,
     "icon": "./assets/images/carexplorer512.png",
     "splash": {

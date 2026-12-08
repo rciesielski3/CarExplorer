@@ -1,5 +1,12 @@
 import React from "react";
-import { View, Text, Switch, TouchableOpacity, Linking } from "react-native";
+import {
+  View,
+  Text,
+  Switch,
+  TouchableOpacity,
+  Linking,
+  ScrollView,
+} from "react-native";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -153,7 +160,10 @@ const SettingsScreen = () => {
 
   return (
     <ScreenContainer>
-      <View style={homeStyles.container}>
+      <ScrollView
+        style={{ flex: 1 }}
+        contentContainerStyle={[homeStyles.container, { flex: 0, flexGrow: 1 }]}
+      >
         <Text style={styles.title}>{t("settings")}</Text>
         <View style={styles.settingRow}>
           <Text style={styles.settingLabel}>{t("darkMode")}</Text>
@@ -326,7 +336,7 @@ const SettingsScreen = () => {
             color={Colors[theme].icon}
           />
           </TouchableOpacity>
-      </View>
+      </ScrollView>
       <ConfirmModal
         visible={showResetModal}
         title={t("resetDataTitle", "Reset all data")}
