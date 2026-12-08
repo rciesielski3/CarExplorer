@@ -22,7 +22,7 @@ Configure these under **Settings → Secrets and variables → Actions**:
 | `KEYSTORE_PASSWORD` | Keystore password from `.env.release.local` |
 | `KEY_ALIAS` | Key alias from `.env.release.local` |
 | `KEY_PASSWORD` | Key password from `.env.release.local` |
-| `PLAY_STORE_SERVICE_ACCOUNT_JSON` | Service account JSON for Google Play. See https://github.com/r0adkll/upload-google-play#setup |
+| `PLAY_STORE_SERVICE_ACCOUNT_JSON` | Service account JSON for Google Play. Store it as a secret of the environment `play-release` (limited to `main`), not as a repository secret. See https://github.com/r0adkll/upload-google-play#setup |
 | `EXPO_PUBLIC_ADMOB_ANDROID_APP_ID` | Production AdMob App ID (`ca-app-pub-XXXXXXXXXXXXXXXX~YYYYYYYYYY`). The build fails if it is empty. |
 | `EXPO_PUBLIC_ADMOB_ANDROID_BANNER_ID` | Production AdMob banner ad unit ID (`ca-app-pub-XXXXXXXXXXXXXXXX/ZZZZZZZZZZ`). The release build runs with `enable-ads=true`, `use-test-ads=false` and fails if this is empty or a Google test ID (`3940256099942544`). |
 | `EXPO_PUBLIC_REVENUECAT_ANDROID_KEY` | RevenueCat Android public SDK key (`goog_...`). The release build fails if it is empty. |

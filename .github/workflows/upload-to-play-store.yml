@@ -59,7 +59,6 @@ jobs:
     outputs:
       version: ${{ steps.version.outputs.version }}
       version_code: ${{ steps.version.outputs.version_code }}
-      uploaded: ${{ steps.upload.outcome == 'success' }}
 
     steps:
       # Full history and tags: deploy-guard reads the build-<versionCode> tags.
@@ -150,18 +149,6 @@ jobs:
           retention-days: 90
           if-no-files-found: error
 
-      - name: Upload to Play Store
-        id: upload
-        if: ${{ github.event.inputs.dry_run == 'false' && github.ref == 'refs/heads/main' }}
-        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
-        with:
-          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
-          packageName: com.adateo.carexplorer
-          releaseFiles: 'android/app/build/outputs/bundle/release/app-release.aab'
-          tracks: ${{ github.event.inputs.track }}
-          releaseName: 'v${{ steps.version.outputs.version }}'
-          status: ${{ github.event.inputs.status }}
-
       - name: Summary
         env:
           VERSION: ${{ steps.version.outputs.version }}
@@ -170,19 +157,18 @@ jobs:
           PLAY_STATUS: ${{ github.event.inputs.status }}
           DRY_RUN: ${{ github.event.inputs.dry_run }}
           REF: ${{ github.ref }}
-          UPLOAD_OUTCOME: ${{ steps.upload.outcome }}
           SIGNING_SHA1: ${{ steps.signature.outputs.sha1 }}
         run: |
           SIZE=$(du -h android/app/build/outputs/bundle/release/app-release.aab | cut -f1)
-          if [ "$UPLOAD_OUTCOME" = "success" ]; then
-            HEADLINE="PUBLISHED: track=$TRACK versionCode=$VERSION_CODE"
-            MODE="uploaded to $TRACK"
-          elif [ "$DRY_RUN" = "false" ]; then
-            HEADLINE="NOT PUBLISHED: real run refused because ref is $REF (uploads are allowed from refs/heads/main only)"
-            MODE="refused (non-main ref)"
-          else
+          if [ "$DRY_RUN" != "false" ]; then
             HEADLINE="DRY RUN: nothing was uploaded"
             MODE="dry run (nothing published)"
+          elif [ "$REF" = "refs/heads/main" ]; then
+            HEADLINE="BUILT: the publish job uploads this AAB"
+            MODE="real run"
+          else
+            HEADLINE="NOT PUBLISHED: real run refused because ref is $REF (uploads are allowed from refs/heads/main only)"
+            MODE="refused (non-main ref)"
           fi
           {
             echo "## $HEADLINE"
@@ -197,11 +183,46 @@ jobs:
             echo "| Signing SHA1 | \`$SIGNING_SHA1\` (matches expected) |"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  tag-build:
+  # Only this job sees the Play credentials (environment play-release, limited to main).
+  # It uploads the AAB the build job verified: no rebuild, no npm install.
+  publish:
     needs: build
+    if: ${{ github.event.inputs.dry_run == 'false' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: play-release
+    outputs:
+      uploaded: ${{ steps.upload.outcome == 'success' }}
+
+    steps:
+      - name: Download AAB artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: app-release-aab
+
+      - name: Upload to Play Store
+        id: upload
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_STORE_SERVICE_ACCOUNT_JSON }}
+          packageName: com.adateo.carexplorer
+          releaseFiles: app-release.aab
+          tracks: ${{ github.event.inputs.track }}
+          releaseName: 'v${{ needs.build.outputs.version }}'
+          status: ${{ github.event.inputs.status }}
+
+      - name: Summary
+        env:
+          VERSION_CODE: ${{ needs.build.outputs.version_code }}
+          TRACK: ${{ github.event.inputs.track }}
+          PLAY_STATUS: ${{ github.event.inputs.status }}
+        run: echo "## PUBLISHED track=$TRACK ($PLAY_STATUS) versionCode=$VERSION_CODE" >> "$GITHUB_STEP_SUMMARY"
+
+  tag-build:
+    needs: [build, publish]
     # always(): an uploaded versionCode must never be left without its tag, even if a
-    # later step of the build job failed.
-    if: ${{ always() && needs.build.result != 'cancelled' && needs.build.outputs.uploaded == 'true' && github.event.inputs.dry_run == 'false' && github.ref == 'refs/heads/main' }}
+    # later step of the publish job failed.
+    if: ${{ always() && needs.publish.result != 'cancelled' && needs.publish.outputs.uploaded == 'true' && github.event.inputs.dry_run == 'false' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -234,8 +255,8 @@ jobs:
           git push origin "refs/tags/${TAG}"
 
   release:
-    needs: build
-    if: ${{ github.event.inputs.dry_run == 'false' && github.event.inputs.track == 'production' && github.ref == 'refs/heads/main' && needs.build.outputs.uploaded == 'true' }}
+    needs: [build, publish]
+    if: ${{ github.event.inputs.dry_run == 'false' && github.event.inputs.track == 'production' && github.ref == 'refs/heads/main' && needs.publish.outputs.uploaded == 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
