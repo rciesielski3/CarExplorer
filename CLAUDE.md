@@ -49,6 +49,7 @@ Nothing goes to Google Play without the owner's explicit approval; test workflow
 ## Android release notes
 
 - R8 and resource shrinking are on (`android/gradle.properties`), `debugSymbolLevel FULL` in `android/app/build.gradle`. `npx expo prebuild --clean` would revert these: re-apply them.
+- Phones are locked to portrait in `MainActivity.kt`, large screens (sw600dp+) rotate; `prebuild --clean` would drop that and the manifest `configChanges` additions too.
 - Smoke-test an internal-track build on a device after any R8/dependency change (ads and consent, remove-ads purchase and restore, Lottie, SVG, WebView, language switch, favorites persistence).
 - `scripts/patch-android-release-dependencies.js` runs on `postinstall`: do not reinstall with `--ignore-scripts` before building.
 

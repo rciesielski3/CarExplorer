@@ -1,6 +1,8 @@
 package com.adateo.carexplorer
 import expo.modules.splashscreen.SplashScreenManager
 
+import android.content.pm.ActivityInfo
+import android.content.res.Configuration
 import android.os.Build
 import android.os.Bundle
 
@@ -21,6 +23,23 @@ class MainActivity : ReactActivity() {
     SplashScreenManager.registerOnActivity(this)
     // @generated end expo-splashscreen
     super.onCreate(null)
+    lockPortraitOnPhones(resources.configuration)
+  }
+
+  override fun onConfigurationChanged(newConfig: Configuration) {
+    super.onConfigurationChanged(newConfig)
+    lockPortraitOnPhones(newConfig)
+  }
+
+  /**
+   * Layouts are not designed for short landscape screens, so phones stay in portrait. Large
+   * screens (sw600dp and up: tablets, unfolded foldables) rotate freely. Not a manifest
+   * attribute, because that restricts large screens too.
+   */
+  private fun lockPortraitOnPhones(config: Configuration) {
+    requestedOrientation =
+        if (config.smallestScreenWidthDp < 600) ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
   }
 
   /**
