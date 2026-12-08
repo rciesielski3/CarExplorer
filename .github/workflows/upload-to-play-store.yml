@@ -183,7 +183,8 @@ jobs:
             echo "| Signing SHA1 | \`$SIGNING_SHA1\` (matches expected) |"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # Only this job sees the Play credentials (environment play-release, limited to main).
+  # The only job that uses the Play credentials. They are restricted to main once the secret
+  # lives only in the play-release environment (not as a repository secret).
   # It uploads the AAB the build job verified: no rebuild, no npm install.
   publish:
     needs: build
