@@ -5,7 +5,7 @@
 | PR Validation | `pr-validate.yml` | PR to `main` | `validate` (version check vs base, `npm ci`, `tsc`, eslint ratchet, unit tests), `gitleaks` (full history) |
 | PR Title | `pr-title.yml` | PR opened/edited/synchronize/reopened | commitlint of the PR title (own workflow so a title edit reruns only this) |
 | Android Build Check | `android-build-check.yml` | PR touching `android/**`, `package*.json`, `app.json`, `app.config.js`, build actions | release `bundleRelease` with a throwaway keystore, no secrets; exercises R8. Path-filtered: **do not make it a required check** |
-| Upload to Play Store | `upload-to-play-store.yml` | manual | guard, build once, verify signature and 16 KB alignment, artifacts, (real run) upload + `build-<versionCode>` tag + production GitHub Release |
+| Upload to Play Store | `upload-to-play-store.yml` | manual | guard, build once, verify signature and 16 KB alignment, artifacts, (real run) `publish` job in environment `play-release` uploads that AAB + `build-<versionCode>` tag + production GitHub Release |
 | Dependabot | `.github/dependabot.yml` | weekly | actions: one group, all updates; npm: minor/patch grouped, majors separate. Ignored: Expo SDK / React Native stack, AdMob SDK, `react-native-web`, jest and `react-native-*` majors (incl. `react-native-purchases`), typescript minor/major |
 
 Composite actions (`.github/actions`): `setup-android` (JDK 17 + SDK), `build-aab` (requires every signing/AdMob/API-key input, with ads on rejects test-ads mode (unless `allow-test-ads`, used by the PR check), test ad IDs and a missing banner ID or RevenueCat key, builds the AAB, removes the keystore), `verify-aab-signature` (SHA1 check), `install-gitleaks` (pinned version + sha256).
@@ -25,10 +25,10 @@ Fails when version sources disagree, when a real run is not from `refs/heads/mai
 
 `main` is protected: required checks `validate`, `pr-title`, `gitleaks` (not `android-build`), branch up to date before merge, linear history, no force-push or deletion, applies to admins too. A pull request is not itself required. Check with `gh api repos/<owner>/<repo>/branches/main/protection`.
 
+Also set: the ruleset `protect-build-tags` blocks deletion and updates of `build-*` tags (creation stays open for `tag-build`), workflow runs from forks need approval for all external contributors, and the environment `play-release` is limited to `main`.
+
 Still open (owner):
 
-- Ruleset blocking deletion and updates of tags `build-*`.
-- Environment `play-release` limited to `main` holding `PLAY_STORE_SERVICE_ACCOUNT_JSON`, then add `environment: play-release` to the upload job.
-- CODEOWNERS (or review required) on `.github/**`, `.gitleaksignore`, `commitlint.config.mjs`, and the `lint` script in `package.json`: a PR can otherwise weaken its own gates.
-- "Require approval for all outside collaborators" for workflow runs from forks.
-- The ruleset `base` is disabled. It requires code owner review and there is no CODEOWNERS file: do not enable it as is.
+- Add `PLAY_STORE_SERVICE_ACCOUNT_JSON` to the environment `play-release`; after one real release has passed through it, delete the repository secret of the same name. Until then the environment does not protect the credential.
+
+No CODEOWNERS on purpose: with a single maintainer, requiring code owner review would block every PR, and without that requirement the file does nothing. For the same reason do not enable the disabled ruleset `base`.
