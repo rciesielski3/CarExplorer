@@ -20,6 +20,7 @@
     "preset": "jest-expo",
     "globalSetup": "<rootDir>/jest.global-setup.js",
     "testTimeout": 15000,
+    "setupFilesAfterEnv": ["<rootDir>/jest.warmup.js"],
     "testPathIgnorePatterns": [
       "/node_modules/",
       "<rootDir>/.claude/"
