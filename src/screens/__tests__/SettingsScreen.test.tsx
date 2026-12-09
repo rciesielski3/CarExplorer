@@ -1,5 +1,5 @@
 import React from "react";
-import { Switch, TouchableOpacity, Text, Linking } from "react-native";
+import { Switch, TouchableOpacity, Text, Linking, ScrollView } from "react-native";
 import TestRenderer, { act } from "react-test-renderer";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -169,6 +169,17 @@ describe("SettingsScreen", () => {
     mockConfig.adsEnabled = true;
     mockConsent.isPrivacyOptionsRequired.mockResolvedValue(false);
     mockConsent.showPrivacyOptions.mockResolvedValue(undefined);
+  });
+
+  it("keeps the last rows reachable on short (landscape) screens by scrolling", async () => {
+    const renderer = await renderSettingsScreen();
+
+    const scroll = renderer.root.findByType(ScrollView);
+
+    expect(
+      scroll.findAllByProps({ testID: "clear-favorites-button" }).length,
+    ).toBeGreaterThan(0);
+    act(() => renderer.unmount());
   });
 
   it("shows buy with the store price and restore for free users, no premium switch", async () => {

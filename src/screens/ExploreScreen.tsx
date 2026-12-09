@@ -5,7 +5,7 @@ import {
   FlatList,
   TouchableOpacity,
   Image,
-  Dimensions,
+  useWindowDimensions,
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useFocusEffect } from "@react-navigation/native";
@@ -43,11 +43,11 @@ interface CarModel {
   name: string;
 }
 
-const screenWidth = Dimensions.get("window").width;
 const STICKY_BUTTON_HEIGHT = 64;
-const numColumns = screenWidth < 400 ? 2 : 3;
 
 const ExploreScreen = () => {
+  const { width } = useWindowDimensions();
+  const numColumns = width < 400 ? 2 : 3;
   const [selectedMake, setSelectedMake] = React.useState<string | null>(null);
   const [allModels, setAllModels] = React.useState<CarModel[]>([]);
   const { displayedModels, hasMore, handleLoadMore } = usePaginatedModels(allModels, { batchSize: 25 });
@@ -205,6 +205,8 @@ const ExploreScreen = () => {
           <FlatList
             data={POPULAR_CAR_MAKES}
             keyExtractor={(item) => item}
+            // FlatList cannot change numColumns in place; remount on change.
+            key={numColumns}
             numColumns={numColumns}
             style={styles.flexFill}
             contentContainerStyle={styles.makesContainer}

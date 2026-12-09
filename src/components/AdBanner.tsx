@@ -1,5 +1,10 @@
 import React from "react";
-import { LayoutChangeEvent, Platform, View } from "react-native";
+import {
+  LayoutChangeEvent,
+  Platform,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { NavigationContext } from "@react-navigation/native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import {
@@ -43,6 +48,7 @@ const AdBanner = () => {
   const [adFailed, setAdFailed] = React.useState(false);
   const insets = useSafeAreaInsets();
   const focused = useIsScreenFocused();
+  const { width } = useWindowDimensions();
   const [height, setHeight] = React.useState(0);
 
   // Render nothing until consent is resolved and the SDK is initialized.
@@ -73,7 +79,9 @@ const AdBanner = () => {
         { paddingBottom: insets.bottom, backgroundColor: Colors[theme].background },
       ]}
     >
+      {/* An adaptive banner is sized once, when requested: remount on width change. */}
       <BannerAd
+        key={width}
         unitId={unitId ?? ""}
         size={BannerAdSize.ANCHORED_ADAPTIVE_BANNER}
         requestOptions={{

@@ -1,6 +1,7 @@
 package com.adateo.carexplorer
 import expo.modules.splashscreen.SplashScreenManager
 
+import android.content.pm.ActivityInfo
 import android.os.Build
 import android.os.Bundle
 
@@ -21,6 +22,28 @@ class MainActivity : ReactActivity() {
     SplashScreenManager.registerOnActivity(this)
     // @generated end expo-splashscreen
     super.onCreate(null)
+    lockPortraitOnPhones()
+  }
+
+  /**
+   * Layouts are not designed for short landscape screens, so phones stay in portrait. Large
+   * screens (sw600dp and up: tablets, unfolded foldables) rotate freely. Not a manifest
+   * attribute, because that restricts large screens too. Folding or resizing across 600dp
+   * recreates the activity (smallestScreenSize is not in configChanges), so onCreate is enough.
+   * No react-native-screens screen may set `orientation`: that would override this lock.
+   */
+  private fun lockPortraitOnPhones() {
+    // Judge the screen, not the current window: a tablet in split-screen is still a tablet.
+    val smallestDp =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+          val bounds = windowManager.maximumWindowMetrics.bounds
+          minOf(bounds.width(), bounds.height()) / resources.displayMetrics.density
+        } else {
+          resources.configuration.smallestScreenWidthDp.toFloat()
+        }
+    if (smallestDp < 600f) {
+      requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+    }
   }
 
   /**

@@ -1,5 +1,5 @@
 import React from "react";
-import { Platform } from "react-native";
+import { Dimensions, Platform } from "react-native";
 import TestRenderer, { act } from "react-test-renderer";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Purchases from "react-native-purchases";
@@ -12,9 +12,13 @@ jest.mock("@react-native-async-storage/async-storage", () =>
   require("@react-native-async-storage/async-storage/jest/async-storage-mock"),
 );
 
+const mockBannerMounted = jest.fn();
 jest.mock("react-native-google-mobile-ads", () => ({
   BannerAd: jest.fn(() => {
     const { View } = require("react-native");
+    require("react").useEffect(() => {
+      mockBannerMounted();
+    }, []);
     return <View testID="banner-ad-mock" />;
   }),
   BannerAdSize: {
@@ -94,6 +98,24 @@ describe("AdBanner", () => {
   it("renders the banner for a free user when consent is resolved", async () => {
     const renderer = await render();
     expect(bannerCount(renderer)).toBeGreaterThan(0);
+    act(() => renderer.unmount());
+  });
+
+  it("requests a new banner when the window width changes (rotation, resize)", async () => {
+    const original = Dimensions.get("window");
+    const setWidth = (width: number) =>
+      act(() => {
+        const next = { ...original, width };
+        Dimensions.set({ window: next, screen: next });
+      });
+    const renderer = await render();
+    expect(mockBannerMounted).toHaveBeenCalledTimes(1);
+
+    setWidth(original.width + 400);
+
+    expect(mockBannerMounted).toHaveBeenCalledTimes(2);
+    act(() => renderer.unmount());
+    setWidth(original.width);
   });
 
   it("renders nothing for a premium user", async () => {
