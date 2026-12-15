@@ -1,3 +1,4 @@
+import { WIKIMEDIA_USER_AGENT } from "../utils/imageSource";
 import { WIKIPEDIA_API } from "../config/apiConfig";
 import { getCarSpecificationsFromWikidata, getWikidataDescription, searchWikidataForCar } from "./wikidataApi";
 import { CarSpecification } from "../types/CarSpecification";
@@ -12,8 +13,7 @@ const imageCache = new Map<string, string | null>();
 const WIKIPEDIA_FETCH_OPTIONS = {
   headers: {
     Accept: "application/json",
-    "User-Agent":
-      "CarExplorer/2.2.2.3 (https://rciesielski3.github.io/portfolio/#/contact)",
+    "User-Agent": WIKIMEDIA_USER_AGENT,
   },
 };
 

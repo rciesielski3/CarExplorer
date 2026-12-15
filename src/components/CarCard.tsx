@@ -1,3 +1,4 @@
+import { getImageSource } from "../utils/imageSource";
 import React from "react";
 import {
   View,
@@ -157,7 +158,7 @@ const CarCard: React.FC<CarCardProps> = ({
   const renderImageContent = () =>
     imageUri ? (
       <Image
-        source={{ uri: imageUri }}
+        source={getImageSource(imageUri)}
         style={styles.imageCard}
         onError={handleImageError}
       />
