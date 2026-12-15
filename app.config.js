@@ -23,6 +23,7 @@ module.exports = ({ config }) => ({
           TEST_ANDROID_ADMOB_APP_ID,
         iosAppId:
           process.env.EXPO_PUBLIC_ADMOB_IOS_APP_ID || TEST_IOS_ADMOB_APP_ID,
+        delayAppMeasurementInit: true,
       },
     ],
   ],
