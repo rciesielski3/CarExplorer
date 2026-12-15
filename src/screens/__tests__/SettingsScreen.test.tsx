@@ -1,5 +1,5 @@
 import React from "react";
-import { Switch, TouchableOpacity, Text, Linking, ScrollView } from "react-native";
+import { Switch, TouchableOpacity, Text, Linking, ScrollView, StyleSheet } from "react-native";
 import TestRenderer, { act } from "react-test-renderer";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
@@ -191,6 +191,25 @@ describe("SettingsScreen", () => {
     expect(renderer.root.findAllByProps({ testID: "premium-restore" }).length).toBeGreaterThan(0);
     // dark mode is the only Switch left
     expect(renderer.root.findAllByType(Switch)).toHaveLength(1);
+  });
+
+  it("lets the remove-ads label and button text wrap or shrink for long translations", async () => {
+    mockPurchases.getProducts.mockResolvedValue([]);
+    const renderer = await renderSettingsScreen();
+    const flat = (style: unknown) => StyleSheet.flatten(style as never) as Record<string, unknown>;
+
+    const text = renderer.root.findByProps({ testID: "premium-buy-text" });
+    expect(text.props.numberOfLines).toBe(2);
+    expect(text.props.adjustsFontSizeToFit).toBe(true);
+    expect(text.props.minimumFontScale).toBeLessThan(1);
+    expect(flat(text.props.style).flexShrink).toBe(1);
+
+    const buy = renderer.root.findByProps({ testID: "premium-buy" });
+    expect(flat(buy.props.style).flexShrink).toBe(1);
+    expect(flat(buy.props.style).height).toBeUndefined();
+
+    const label = renderer.root.findByProps({ testID: "premium-label" });
+    expect(flat(label.props.style).flexShrink).toBe(1);
   });
 
   it("buy stays tappable without a price and explains unavailability", async () => {

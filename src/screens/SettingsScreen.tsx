@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   Linking,
   ScrollView,
+  StyleSheet,
 } from "react-native";
 import { useTranslation } from "react-i18next";
 import { Ionicons } from "@expo/vector-icons";
@@ -30,6 +31,14 @@ import {
   isPrivacyOptionsRequired,
   showPrivacyOptions,
 } from "../services/adsConsent";
+
+// Long translations (e.g. French "Supprimer les publicités") must wrap or
+// shrink inside the row instead of overflowing the button.
+const localStyles = StyleSheet.create({
+  premiumLabel: { flexShrink: 1, marginRight: 12 },
+  premiumButton: { flexShrink: 1, paddingVertical: 6 },
+  premiumButtonText: { flexShrink: 1, textAlign: "center" },
+});
 
 const SettingsScreen = () => {
   const { t } = useTranslation();
@@ -179,7 +188,12 @@ const SettingsScreen = () => {
           />
         </View>
         <View style={styles.settingRow}>
-          <Text style={styles.settingLabel}>{t("premium", "Remove Ads")}</Text>
+          <Text
+            testID="premium-label"
+            style={[styles.settingLabel, localStyles.premiumLabel]}
+          >
+            {t("premium", "Remove Ads")}
+          </Text>
           {isPremium ? (
             <Text testID="premium-active" style={styles.settingLabel}>
               {t("premiumActive", "Ads removed")}
@@ -189,11 +203,17 @@ const SettingsScreen = () => {
               testID="premium-buy"
               accessibilityRole="button"
               accessibilityLabel={t("premiumBuy", "Remove ads")}
-              style={styles.unitButton}
+              style={[styles.unitButton, localStyles.premiumButton]}
               disabled={billingBusy}
               onPress={handleBuy}
             >
-              <Text style={styles.unitButtonText}>
+              <Text
+                testID="premium-buy-text"
+                style={[styles.unitButtonText, localStyles.premiumButtonText]}
+                numberOfLines={2}
+                adjustsFontSizeToFit
+                minimumFontScale={0.8}
+              >
                 {price ?? t("premiumBuy", "Remove ads")}
               </Text>
             </TouchableOpacity>
