@@ -23,6 +23,10 @@ import { shouldShowAds } from "../domain/entitlement";
 import { useAdsConsent } from "../services/adsConsent";
 import { useReportAdBannerHeight } from "./AdBannerInset";
 
+// A failed load (no fill, brief network loss) hides the banner; ask again with backoff,
+// then give up for the rest of the session instead of hammering the ad server.
+const RETRY_DELAYS_MS = [30_000, 60_000, 120_000, 300_000];
+
 // Tab screens stay mounted when blurred; only the focused one may position the tab bar.
 const useIsScreenFocused = (): boolean => {
   const navigation = React.useContext(NavigationContext);
@@ -46,6 +50,7 @@ const AdBanner = () => {
   const styles = createGlobalStyles(theme);
   const { adsReady } = useAdsConsent();
   const [adFailed, setAdFailed] = React.useState(false);
+  const [failures, setFailures] = React.useState(0);
   const insets = useSafeAreaInsets();
   const focused = useIsScreenFocused();
   const { width } = useWindowDimensions();
@@ -57,6 +62,12 @@ const AdBanner = () => {
     Platform.OS === "android" &&
     !!monetizationConfig.androidBannerAdUnitId &&
     !adFailed;
+
+  React.useEffect(() => {
+    if (!adFailed || failures > RETRY_DELAYS_MS.length) return undefined;
+    const timer = setTimeout(() => setAdFailed(false), RETRY_DELAYS_MS[failures - 1]);
+    return () => clearTimeout(timer);
+  }, [adFailed, failures]);
 
   useReportAdBannerHeight(visible && focused ? height : 0);
 
@@ -87,7 +98,11 @@ const AdBanner = () => {
         requestOptions={{
           requestNonPersonalizedAdsOnly: true,
         }}
-        onAdFailedToLoad={() => setAdFailed(true)}
+        onAdLoaded={() => setFailures(0)}
+        onAdFailedToLoad={() => {
+          setFailures((count) => count + 1);
+          setAdFailed(true);
+        }}
       />
     </View>
   );
