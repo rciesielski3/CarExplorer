@@ -1,4 +1,3 @@
-import { getImageSource } from "../utils/imageSource";
 import React from "react";
 import {
   View,
@@ -37,6 +36,7 @@ import ReusableModalSelector from "../components/ReusableModalSelector";
 import { useCompare } from "../context/CompareContext";
 import { fetchCarLogos } from "../services/carLogoService";
 import { useTheme } from "../context/ThemeContext";
+import { getImageSource } from "../utils/imageSource";
 import { POPULAR_CAR_MAKES } from "../../constants/carMakes";
 
 interface CarModel {

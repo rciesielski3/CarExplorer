@@ -1,10 +1,10 @@
 // Wikimedia rejects requests with React Native's default Android user agent
 // (okhttp), so every request to its hosts must carry a descriptive one.
 export const WIKIMEDIA_USER_AGENT =
-  "CarExplorer/3.0.0 (https://github.com/rciesielski3/CarExplorer)";
+  "CarExplorer (https://github.com/rciesielski3/CarExplorer)";
 
 const isWikimediaHost = (hostname: string) =>
-  /(^|\.)(wikimedia|wikipedia)\.org$/i.test(hostname);
+  /(^|\.)(wikimedia|wikipedia|wikidata)\.org$/i.test(hostname);
 
 export type ImageSource = { uri: string; headers?: Record<string, string> };
 

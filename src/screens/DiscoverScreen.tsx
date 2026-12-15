@@ -1,4 +1,3 @@
-import { getImageSource } from "../utils/imageSource";
 import React from "react";
 import { View, Text, Image, ScrollView } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -15,6 +14,7 @@ import {
 } from "../api/wikipediaApi";
 import { useAppLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
+import { getImageSource } from "../utils/imageSource";
 import {
   AdBanner,
   CustomButton,

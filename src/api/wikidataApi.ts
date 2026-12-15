@@ -1,6 +1,6 @@
-import { WIKIMEDIA_USER_AGENT } from '../utils/imageSource';
 import { CarSpecification } from '../types/CarSpecification';
 import { handleApiError } from '../utils/errorHandler';
+import { WIKIMEDIA_USER_AGENT } from '../utils/imageSource';
 import { toastManager } from '../components/Toast';
 
 const wikidataCache = new Map<string, string | null>();

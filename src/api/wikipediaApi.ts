@@ -1,8 +1,8 @@
-import { WIKIMEDIA_USER_AGENT } from "../utils/imageSource";
 import { WIKIPEDIA_API } from "../config/apiConfig";
 import { getCarSpecificationsFromWikidata, getWikidataDescription, searchWikidataForCar } from "./wikidataApi";
 import { CarSpecification } from "../types/CarSpecification";
 import { handleApiError } from "../utils/errorHandler";
+import { WIKIMEDIA_USER_AGENT } from "../utils/imageSource";
 import { toastManager } from "../components/Toast";
 
 export type CarDetailsResult = { description: string; specifications?: CarSpecification } | null;
