@@ -13,9 +13,13 @@ jest.mock("@react-native-async-storage/async-storage", () =>
 );
 
 const mockBannerMounted = jest.fn();
+const mockBannerProps: {
+  current: { onAdFailedToLoad?: () => void; onAdLoaded?: () => void } | null;
+} = { current: null };
 jest.mock("react-native-google-mobile-ads", () => ({
-  BannerAd: jest.fn(() => {
+  BannerAd: jest.fn((props: { onAdFailedToLoad?: () => void; onAdLoaded?: () => void }) => {
     const { View } = require("react-native");
+    mockBannerProps.current = props;
     require("react").useEffect(() => {
       mockBannerMounted();
     }, []);
@@ -116,6 +120,65 @@ describe("AdBanner", () => {
     expect(mockBannerMounted).toHaveBeenCalledTimes(2);
     act(() => renderer.unmount());
     setWidth(original.width);
+  });
+
+  describe("when an ad fails to load", () => {
+    beforeEach(() => jest.useFakeTimers());
+    afterEach(() => jest.useRealTimers());
+
+    const fail = () => act(() => mockBannerProps.current?.onAdFailedToLoad?.());
+    const wait = (ms: number) => act(() => jest.advanceTimersByTime(ms));
+
+    it("hides the banner, then requests a new one after the first delay", async () => {
+      const renderer = await render();
+      fail();
+      expect(bannerCount(renderer)).toBe(0);
+
+      wait(29_999);
+      expect(bannerCount(renderer)).toBe(0);
+      wait(1);
+      expect(bannerCount(renderer)).toBeGreaterThan(0);
+      act(() => renderer.unmount());
+    });
+
+    it("waits longer after each consecutive failure", async () => {
+      const renderer = await render();
+      fail();
+      wait(30_000);
+      fail();
+
+      wait(30_000);
+      expect(bannerCount(renderer)).toBe(0);
+      wait(30_000);
+      expect(bannerCount(renderer)).toBeGreaterThan(0);
+      act(() => renderer.unmount());
+    });
+
+    it("starts over from the first delay once an ad has loaded", async () => {
+      const renderer = await render();
+      fail();
+      wait(30_000);
+      act(() => mockBannerProps.current?.onAdLoaded?.());
+      fail();
+
+      wait(30_000);
+      expect(bannerCount(renderer)).toBeGreaterThan(0);
+      act(() => renderer.unmount());
+    });
+
+    it("gives up after the last retry", async () => {
+      const renderer = await render();
+      for (const delay of [30_000, 60_000, 120_000, 300_000]) {
+        fail();
+        wait(delay);
+      }
+      expect(bannerCount(renderer)).toBeGreaterThan(0);
+
+      fail();
+      wait(60 * 60_000);
+      expect(bannerCount(renderer)).toBe(0);
+      act(() => renderer.unmount());
+    });
   });
 
   it("renders nothing for a premium user", async () => {
