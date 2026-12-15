@@ -2,72 +2,72 @@
  * Decode HTML entities (named and numeric) in text from APIs such as
  * Open Trivia DB, which returns HTML-encoded strings by default.
  */
+
+// HTML Latin-1 named entities, code points 160 to 255 in order.
+const LATIN1_NAMES = (
+  "nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr " +
+  "deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 " +
+  "frac34 iquest Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute " +
+  "Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml " +
+  "times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig agrave aacute acirc " +
+  "atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml " +
+  "eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc " +
+  "uuml yacute thorn yuml"
+).split(" ");
+
 const NAMED_ENTITIES: Record<string, string> = {
   quot: '"',
   amp: "&",
   apos: "'",
   lt: "<",
   gt: ">",
-  nbsp: " ",
-  hellip: "…",
+  OElig: "Œ",
+  oelig: "œ",
+  Scaron: "Š",
+  scaron: "š",
+  Yuml: "Ÿ",
+  ensp: " ",
+  emsp: " ",
+  thinsp: " ",
   ndash: "–",
   mdash: "—",
   lsquo: "‘",
   rsquo: "’",
+  sbquo: "‚",
   ldquo: "“",
   rdquo: "”",
-  laquo: "«",
-  raquo: "»",
-  copy: "©",
-  reg: "®",
-  deg: "°",
-  eacute: "é",
-  egrave: "è",
-  ecirc: "ê",
-  euml: "ë",
-  aacute: "á",
-  agrave: "à",
-  acirc: "â",
-  auml: "ä",
-  aring: "å",
-  atilde: "ã",
-  iacute: "í",
-  icirc: "î",
-  iuml: "ï",
-  oacute: "ó",
-  ocirc: "ô",
-  ouml: "ö",
-  otilde: "õ",
-  oslash: "ø",
-  uacute: "ú",
-  ucirc: "û",
-  uuml: "ü",
-  ntilde: "ñ",
-  ccedil: "ç",
-  szlig: "ß",
-  Eacute: "É",
-  Egrave: "È",
-  Aacute: "Á",
-  Auml: "Ä",
-  Oacute: "Ó",
-  Ouml: "Ö",
-  Uuml: "Ü",
-  Ntilde: "Ñ",
-  Ccedil: "Ç",
+  bdquo: "„",
+  dagger: "†",
+  Dagger: "‡",
+  bull: "•",
+  hellip: "…",
+  permil: "‰",
+  prime: "′",
+  Prime: "″",
+  lsaquo: "‹",
+  rsaquo: "›",
+  euro: "€",
+  trade: "™",
+  minus: "−",
+  larr: "←",
+  rarr: "→",
 };
+LATIN1_NAMES.forEach((name, i) => {
+  NAMED_ENTITIES[name] = String.fromCharCode(160 + i);
+});
 
 export const decodeHtmlEntities = (text: string): string =>
   text.replace(
-    /&(#x[0-9a-fA-F]+|#\d+|[a-zA-Z][a-zA-Z0-9]*);/g,
-    (match, body) => {
+    /&(#[xX][0-9a-fA-F]+|#\d+|[a-zA-Z][a-zA-Z0-9]*);/g,
+    (match, body: string) => {
       if (body[0] === "#") {
         const code =
           body[1] === "x" || body[1] === "X"
             ? parseInt(body.slice(2), 16)
             : parseInt(body.slice(1), 10);
-        return code > 0 && code <= 0x10ffff
-          ? String.fromCodePoint(code)
-          : match;
+        const valid =
+          code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff);
+        return valid ? String.fromCodePoint(code) : match;
       }
       return NAMED_ENTITIES[body] ?? match;
     },
