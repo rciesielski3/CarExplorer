@@ -1,6 +1,7 @@
 import axios from "axios";
 
 import { QUIZ_API } from "../config/apiConfig";
+import { decodeHtmlEntities } from "../utils/htmlEntities";
 import { translateQuestions } from "../services/translateService";
 
 interface Question {
@@ -31,11 +32,18 @@ export const fetchQuizQuestions = async (
       return [];
     }
 
-    const formattedQuestions = response.data.results.map((q: any) => ({
-      question: q.question,
-      options: shuffleArray([...q.incorrect_answers, q.correct_answer]),
-      answer: q.correct_answer,
-    }));
+    // Open Trivia DB returns HTML-encoded text: decode before translating.
+    const formattedQuestions = response.data.results.map((q: any) => {
+      const answer = decodeHtmlEntities(q.correct_answer);
+      return {
+        question: decodeHtmlEntities(q.question),
+        options: shuffleArray([
+          ...q.incorrect_answers.map(decodeHtmlEntities),
+          answer,
+        ]),
+        answer,
+      };
+    });
 
     return language !== "en"
       ? await translateQuestions(formattedQuestions, language)

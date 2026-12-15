@@ -1,6 +1,7 @@
 import { QUIZ_API } from "../config/apiConfig";
 import { handleApiError } from "../utils/errorHandler";
 import { toastManager } from "../components/Toast";
+import { decodeHtmlEntities } from "../utils/htmlEntities";
 
 export interface QuizQuestion {
   question: string;
@@ -29,11 +30,17 @@ const shuffleArray = (array: string[]): string[] =>
 const formatQuestions = (
   results: OpenTriviaResponse["results"]
 ): QuizQuestion[] => {
-  return results.map((q) => ({
-    question: q.question,
-    options: shuffleArray([...q.incorrect_answers, q.correct_answer]),
-    answer: q.correct_answer,
-  }));
+  return results.map((q) => {
+    const answer = decodeHtmlEntities(q.correct_answer);
+    return {
+      question: decodeHtmlEntities(q.question),
+      options: shuffleArray([
+        ...q.incorrect_answers.map(decodeHtmlEntities),
+        answer,
+      ]),
+      answer,
+    };
+  });
 };
 
 /**
