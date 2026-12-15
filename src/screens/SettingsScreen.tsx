@@ -35,9 +35,15 @@ import {
 // Long translations (e.g. French "Supprimer les publicités") must wrap or
 // shrink inside the row instead of overflowing the button.
 const localStyles = StyleSheet.create({
-  premiumLabel: { flexShrink: 1, marginRight: 12 },
-  premiumButton: { flexShrink: 1, paddingVertical: 6 },
+  premiumLabel: { flex: 1, flexShrink: 1, marginRight: 12 },
+  premiumButton: {
+    flexShrink: 1,
+    maxWidth: "55%",
+    minHeight: 44,
+    paddingVertical: 8,
+  },
   premiumButtonText: { flexShrink: 1, textAlign: "center" },
+  premiumActive: { flexShrink: 1, textAlign: "right" },
 });
 
 const SettingsScreen = () => {
@@ -195,7 +201,11 @@ const SettingsScreen = () => {
             {t("premium", "Remove Ads")}
           </Text>
           {isPremium ? (
-            <Text testID="premium-active" style={styles.settingLabel}>
+            <Text
+              testID="premium-active"
+              style={[styles.settingLabel, localStyles.premiumActive]}
+              numberOfLines={2}
+            >
               {t("premiumActive", "Ads removed")}
             </Text>
           ) : (
@@ -211,8 +221,6 @@ const SettingsScreen = () => {
                 testID="premium-buy-text"
                 style={[styles.unitButtonText, localStyles.premiumButtonText]}
                 numberOfLines={2}
-                adjustsFontSizeToFit
-                minimumFontScale={0.8}
               >
                 {price ?? t("premiumBuy", "Remove ads")}
               </Text>

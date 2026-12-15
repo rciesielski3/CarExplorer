@@ -200,16 +200,34 @@ describe("SettingsScreen", () => {
 
     const text = renderer.root.findByProps({ testID: "premium-buy-text" });
     expect(text.props.numberOfLines).toBe(2);
-    expect(text.props.adjustsFontSizeToFit).toBe(true);
-    expect(text.props.minimumFontScale).toBeLessThan(1);
+    expect(text.props.adjustsFontSizeToFit).toBeUndefined();
     expect(flat(text.props.style).flexShrink).toBe(1);
 
     const buy = renderer.root.findByProps({ testID: "premium-buy" });
     expect(flat(buy.props.style).flexShrink).toBe(1);
     expect(flat(buy.props.style).height).toBeUndefined();
+    expect(flat(buy.props.style).minHeight).toBeGreaterThanOrEqual(44);
+    expect(flat(buy.props.style).maxWidth).toBe("55%");
 
     const label = renderer.root.findByProps({ testID: "premium-label" });
     expect(flat(label.props.style).flexShrink).toBe(1);
+    expect(flat(label.props.style).flex).toBe(1);
+  });
+
+  it("keeps the wrap rules when a store price is shown", async () => {
+    const renderer = await renderSettingsScreen();
+    const text = renderer.root.findByProps({ testID: "premium-buy-text" });
+    expect(text.props.children).toBe("1,99 zł");
+    expect(text.props.numberOfLines).toBe(2);
+    expect((StyleSheet.flatten(text.props.style) as { flexShrink?: number }).flexShrink).toBe(1);
+  });
+
+  it("lets the premium-active text wrap once ads are removed", async () => {
+    mockPurchases.getCustomerInfo.mockResolvedValue(info(true));
+    const renderer = await renderSettingsScreen();
+    const active = renderer.root.findByProps({ testID: "premium-active" });
+    expect(active.props.numberOfLines).toBe(2);
+    expect((StyleSheet.flatten(active.props.style) as { flexShrink?: number }).flexShrink).toBe(1);
   });
 
   it("buy stays tappable without a price and explains unavailability", async () => {
