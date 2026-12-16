@@ -36,6 +36,7 @@ import ReusableModalSelector from "../components/ReusableModalSelector";
 import { useCompare } from "../context/CompareContext";
 import { fetchCarLogos } from "../services/carLogoService";
 import { useTheme } from "../context/ThemeContext";
+import { getImageSource } from "../utils/imageSource";
 import { POPULAR_CAR_MAKES } from "../../constants/carMakes";
 
 interface CarModel {
@@ -218,7 +219,7 @@ const ExploreScreen = () => {
                   onPress={() => handleSelectMake(item)}
                 >
                   {logoUrl ? (
-                    <Image source={{ uri: logoUrl }} style={styles.logo} />
+                    <Image source={getImageSource(logoUrl)} style={styles.logo} />
                   ) : (
                     <Text style={styles.makeAbbreviationText}>
                       {item.slice(0, 3).toUpperCase()}

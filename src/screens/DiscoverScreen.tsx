@@ -14,6 +14,7 @@ import {
 } from "../api/wikipediaApi";
 import { useAppLanguage } from "../context/LanguageContext";
 import { useTheme } from "../context/ThemeContext";
+import { getImageSource } from "../utils/imageSource";
 import {
   AdBanner,
   CustomButton,
@@ -112,7 +113,7 @@ const DiscoverScreen = () => {
           <ScrollView style={styles.scrollContainer}>
             <View style={styles.resultsContainer}>
               {result.image && (
-                <Image source={{ uri: result.image }} style={styles.image} />
+                <Image source={getImageSource(result.image)} style={styles.image} />
               )}
               <Text style={styles.description}>{result.description}</Text>
               <Text style={styles.source}>{result.requestedLink}</Text>

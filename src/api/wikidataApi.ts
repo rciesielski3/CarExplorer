@@ -1,5 +1,6 @@
 import { CarSpecification } from '../types/CarSpecification';
 import { handleApiError } from '../utils/errorHandler';
+import { WIKIMEDIA_USER_AGENT } from '../utils/imageSource';
 import { toastManager } from '../components/Toast';
 
 const wikidataCache = new Map<string, string | null>();
@@ -7,8 +8,7 @@ const wikidataCache = new Map<string, string | null>();
 const WIKIDATA_FETCH_OPTIONS = {
   headers: {
     Accept: "application/json",
-    "User-Agent":
-      "CarExplorer/2.2.1 (https://rciesielski3.github.io/portfolio/#/contact)",
+    "User-Agent": WIKIMEDIA_USER_AGENT,
   },
 };
 

@@ -22,6 +22,7 @@ import { useFavorites } from "../context/FavoritesContext";
 import { CompareCar, useCompare } from "../context/CompareContext";
 import { useTheme } from "../context/ThemeContext";
 import { useParallelImageFetch } from "../hooks/useParallelImageFetch";
+import { getImageSource } from "../utils/imageSource";
 import LoadingIndicator from "./LoadingIndicator";
 import CustomButton from "./CustomButton";
 
@@ -157,7 +158,7 @@ const CarCard: React.FC<CarCardProps> = ({
   const renderImageContent = () =>
     imageUri ? (
       <Image
-        source={{ uri: imageUri }}
+        source={getImageSource(imageUri)}
         style={styles.imageCard}
         onError={handleImageError}
       />

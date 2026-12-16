@@ -56,3 +56,28 @@ describe("Quiz API - Error Scenarios", () => {
     expect(result.shouldRetry).toBe(true);
   });
 });
+
+describe("Quiz API - HTML entities", () => {
+  it("decodes entities in question, answer and options", async () => {
+    global.fetch = jest.fn().mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        response_code: 0,
+        results: [
+          {
+            question: "The &quot;Beetle&quot; &amp; Ford&#039;s",
+            correct_answer: "Citro&euml;n",
+            incorrect_answers: ["A&#039;", "B", "C"],
+          },
+        ],
+      }),
+    }) as jest.Mock;
+
+    const [q] = await getQuizQuestions();
+
+    expect(q.question).toBe('The "Beetle" & Ford\'s');
+    expect(q.answer).toBe("Citroën");
+    expect(q.options).toContain("Citroën");
+    expect(q.options).toContain("A'");
+  });
+});

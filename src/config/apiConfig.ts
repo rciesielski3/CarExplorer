@@ -36,8 +36,9 @@ export const QUIZ_API = {
 
 export const WIKIPEDIA_API = {
   BASE_URL: "https://wikipedia.org/w/api.php",
+  // Wikimedia only serves standard thumbnail widths (600 returned HTTP 400); 500 is the nearest.
   IMAGE_QUERY: (query: string) =>
-    `?action=query&format=json&prop=pageimages&titles=${query}&pithumbsize=600&origin=*`,
+    `?action=query&format=json&prop=pageimages&titles=${query}&pithumbsize=500&origin=*`,
   DETAILS_QUERY: (query: string, language: string = "en") =>
     `https://${language}.wikipedia.org/w/api.php?action=query&format=json&prop=extracts&titles=${query}&exintro=true&explaintext=true&origin=*`,
 };
