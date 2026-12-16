@@ -2,7 +2,7 @@
   "expo": {
     "name": "CarExplorer",
     "slug": "car-explorer",
-    "version": "3.0.0",
+    "version": "3.0.1",
     "orientation": "default",
     "newArchEnabled": false,
     "icon": "./assets/images/carexplorer512.png",
@@ -22,7 +22,7 @@
         "android.permission.WRITE_EXTERNAL_STORAGE",
         "android.permission.SYSTEM_ALERT_WINDOW"
       ],
-      "versionCode": 84
+      "versionCode": 85
     },
     "ios": {
       "supportsTablet": true,
